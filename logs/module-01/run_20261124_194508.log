@@ -1,0 +1,156 @@
+==========================================================
+ xv6-riscv Module 1: Process Pause/Resume Test Runner
+ Timestamp: Tue Nov 24 19:45:08 PKT 2026
+ Target Log: logs/module-01/verification.log
+==========================================================
+
+[BUILD] Compiling kernel and file system image with pausetest...
+riscv64-linux-gnu-gcc -Wall -Werror -Wno-unknown-attributes -O -fno-omit-frame-pointer -ggdb -gdwarf-2 "-ffile-prefix-map=/mnt/c/Users/AzlanTech/OneDrive/Desktop/kernal extend project=." -march=rv64gc -std=gnu99 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-delete-null-pointer-checks -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie   -c -o kernel/proc.o kernel/proc.c
+make: 'fs.img' is up to date.
+riscv64-linux-gnu-ld -z max-page-size=4096 -T kernel/kernel.ld -o kernel/kernel kernel/entry.o kernel/start.o kernel/console.o kernel/printk.o kernel/uart.o kernel/kalloc.o kernel/spinlock.o kernel/string.o kernel/main.o kernel/vm.o kernel/proc.o kernel/swtch.o kernel/trampoline.o kernel/trap.o kernel/syscall.o kernel/sysproc.o kernel/bio.o kernel/fs.o kernel/log.o kernel/sleeplock.o kernel/file.o kernel/pipe.o kernel/exec.o kernel/sysfile.o kernel/kernelvec.o kernel/plic.o kernel/virtio_disk.o 
+/usr/bin/riscv64-linux-gnu-ld.bfd: warning: kernel/kernel has a LOAD segment with RWX permissions
+riscv64-linux-gnu-objdump -S kernel/kernel > kernel/kernel.asm
+riscv64-linux-gnu-objdump -t kernel/kernel | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > kernel/kernel.sym
+
+[EXEC] Booting xv6 in QEMU (timeout: 60s) and invoking pausetest...
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 3 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+hart 2 starting
+hart 1 starting
+init: starting sh
+$ pausetest
+=== RUNNING MODULE 1 TEST SUITE (pausetest) ===
+[TC-004] PASS: Syscall dispatch numbers 23 and 24 confirmed working.
+[TC-005] PASS: User header bindings and usys stubs compiled and linked cleanly.
+[TC-006] PASS: Invalid PIDs (negative, zero, out-of-range) cleanly rejected with -1.
+[TC-007] PASS: Protection of initproc (PID 1) verified, pause_proc(1) returned -1.
+kpause_proc: found pid=4 with state=3
+kpause_proc: pid=4 set to PAUSED
+kpause_proc: found pid=4 with state=6
+[TC-008] PASS: Double pause correctly rejected with -1.
+[TC-009] PASS: Resume on unpaused processes (RUNNING/SLEEPING) rejected with -1.
+kpause_proc: found pid=6 with state=5
+[TC-010] PASS: Pause/resume calls on ZOMBIE process rejected with -1; wait reaped cleanly.
+PARENT: initial n1 = 3
+kpause_proc: found pid=7 with state=4
+kpause_proc: pid=7 set to PAUSED
+usertrap: pid=7 in PAUSED checkP
+ARENT: pause_proc returned 0
+PARENT: drained 0 bytes
+PARENT: n2 during pause = 0
+[TC-001] PASS: Child process 7 paused successfully and counter frozen.
+PARENT: n3 after resume = 9
+[TC-002] PASS: Process 7 resumed, counter resumed advancing, child exited cleanly.
+kpause_proc: found pid=8 with state=4
+[TC-003] PASS: Self-pause and external resume executed successfully.
+kpause_proc: found pid=9 with state=4
+kpause_proc: pid=9 set to PAUSED
+[TC-011] PASS: Paused process successfully awakened and terminated by kill(), reaped by wait.
+kpause_proc: found pid=10 with state=3
+kpause_proc: pid=10 set to PAUSED
+kpause_proc: found pid=11 with state=3
+kpause_proc: pid=11 set to PAUSED
+kpause_proc: found pid=12 with state=4
+kpause_proc: pid=12 set to PAUSED
+kpause_proc: found pid=13 with state=3
+kpause_proc: pid=13 set to PAUSED
+yield: pid=12 state is PAUSED!
+kpause_proc: found pid=10 with state=3
+kpause_proc: pid=10 set to PAUSED
+kpause_proc: found pid=11 with state=3
+kpause_proc: pid=11 set to PAUSED
+kpause_proc: found pid=12 with state=4
+kpause_proc: pid=12 set to PAUSED
+kpause_proc: found pid=13 with state=4
+kpause_proc: pid=13 set to PAUSED
+usertrap: pid=12 in PAUSED check
+usertrap: pid=13 in PAUSED check
+kpause_proc: found pid=10 with state=3
+kpause_proc: pid=10 set to PAUSED
+kpause_proc: found pid=11 with state=4
+kpause_proc: pid=11 set to PAUSED
+usertrap: pid=11 in PAUSED check
+kpause_proc: found pid=12 with state=4
+kpause_proc: pid=12 set to PAUSED
+usertrap: pid=12 in PAUSED check
+kpause_proc: found pid=13 with state=4
+kpause_proc: pid=13 set to PAUSED
+usertrap: pid=13 in PAUSED check
+kpause_proc: found pid=10 with state=3
+kpause_proc: pid=10 set to PAUSED
+kpause_proc: found pid=11 with state=4
+kpause_proc: pid=11 set to PAUSED
+usertrap: pid=11 in PAUSED check
+kpause_proc: found pid=12 with state=4
+kpause_proc: pid=12 set to PAUSED
+usertrap: pid=12 in PAUSED check
+kpause_proc: found pid=13 with state=4
+kpause_proc: pid=13 set to PAUSED
+yield: pid=13 state is PAUSED!
+kpause_proc: found pid=10 with state=3
+kpause_proc: pid=10 set to PAUSED
+kpause_proc: found pid=11 with state=4
+kpause_proc: pid=11 set to PAUSED
+kpause_proc: found pid=12 with state=3
+kpause_proc: pid=12 set to PAUSED
+usertrap: pid=11 in PAUSED check
+kpause_proc: found pid=13 with state=4
+kpause_proc: pid=13 set to PAUSED
+usertrap: pid=13 in PAUSED check
+kpause_proc: found pid=10 with state=3
+kpause_proc: pid=10 set to PAUSED
+kpause_proc: found pid=11 with state=3
+kpause_proc: pid=11 set to PAUSED
+kpause_proc: found pid=12 with state=4
+kpause_proc: pid=12 set to PAUSED
+kpause_proc: found pid=13 with state=4
+kpause_proc: pid=13 set to PAUSED
+usertrap: pid=12 in PAUSED check
+usertrap: pid=13 in PAUSED check
+kpause_proc: found pid=10 with state=3
+kpause_proc: pid=10 set to PAUSED
+kpause_proc: found pid=11 with state=3
+kpause_proc: pid=11 set to PAUSED
+kpause_proc: found pid=12 with state=4
+kpause_proc: pid=12 set to PAUSED
+usertrap: pid=12 in PAUSED check
+kpause_proc: found pid=13 with state=4
+kpause_proc: pid=13 set to PAUSED
+usertrap: pid=13 in PAUSED check
+kpause_proc: found pid=10 with state=3
+kpause_proc: pid=10 set to PAUSED
+kpause_proc: found pid=11 with state=4
+kpause_proc: pid=11 set to PAUSED
+usertrap: pid=11 in PAUSED check
+kpause_proc: found pid=12 with state=4
+kpause_proc: pid=12 set to PAUSED
+kpause_proc: found pid=13 with state=3
+kpause_proc: pid=13 set to PAUSED
+usertrap: pid=12 in PAUSED check
+kpause_proc: found pid=10 with state=3
+kpause_proc: pid=10 set to PAUSED
+kpause_proc: found pid=11 with state=4
+kpause_proc: pid=11 set to PAUSED
+kpause_proc: found pid=12 with state=4
+kpause_proc: pid=12 set to PAUSED
+usertrap: pid=11 in PAUSED check
+usertrap: pid=12 in PAUSED check
+kpause_proc: found pid=13 with state=4
+kpause_proc: pid=13 set to PAUSED
+usertrap: pid=13 in PAUSED check
+kpause_proc: found pid=10 with state=3
+kpause_proc: pid=10 set to PAUSED
+kpause_proc: found pid=11 with state=4
+kpause_proc: pid=11 set to PAUSED
+usertrap: pid=11 in PAUSED check
+kpause_proc: found pid=12 with state=4
+kpause_proc: pid=12 set to PAUSED
+kpause_proc: found pid=13 with state=4
+kpause_proc: pid=13 set to PAUSED
+usertrap: pid=13 in PAUSED check
+usertrap: pid=12 in PAUSED check
+[TC-012] PASS: Concurrency stress test passed across 4 concurrent processes without deadlock.
+=== ALL MODULE 1 TESTS PASSED ===
+$ 

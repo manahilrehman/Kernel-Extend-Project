@@ -1,0 +1,36 @@
+==========================================================
+ xv6-riscv Module 1: Process Pause/Resume Test Runner
+ Timestamp: Fri Nov 27 16:28:44 PKT 2026
+ Target Log: logs/module-01/verification.log
+==========================================================
+
+[BUILD] Compiling kernel and file system image with pausetest...
+make: 'kernel/kernel' is up to date.
+make: 'fs.img' is up to date.
+
+[EXEC] Booting xv6 in QEMU (timeout: 120s) and invoking pausetest...
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 3 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+hart 2 starting
+hart 1 starting
+recovering tail 0 dst 1060
+recovering tail 1 dst 34
+init: starting sh
+$ pausetest
+=== RUNNING MODULE 1 TEST SUITE (pausetest) ===
+[TC-004] PASS: Syscall dispatch numbers 23 and 24 confirmed working.
+[TC-005] PASS: User header bindings and usys stubs compiled and linked cleanly.
+[TC-006] PASS: Invalid PIDs (negative, zero, out-of-range) cleanly rejected with -1.
+[TC-007] PASS: Protection of initproc (PID 1) verified, pause_proc(1) returned -1.
+[TC-008] PASS: Double pause correctly rejected with -1.
+[TC-009] PASS: Resume on unpaused processes (RUNNING/SLEEPING) rejected with -1.
+[TC-010] PASS: Pause/resume calls on ZOMBIE process rejected with -1; wait reaped cleanly.
+[TC-001] PASS: Child process 7 paused successfully and counter frozen.
+[TC-002] PASS: Process 7 resumed, counter resumed advancing, child exited cleanly.
+[TC-003] PASS: Self-pause and external resume executed successfully.
+[TC-011] PASS: Paused process successfully awakened and terminated by kill(), reaped by wait.
+[TC-012] PASS: Concurrency stress test passed across 4 concurrent processes without deadlock.
+=== ALL MODULE 1 TESTS PASSED ===
+$ 

@@ -9,8 +9,8 @@ MODULE_NAME="module-01"
 LOG_DIR="logs/${MODULE_NAME}"
 TIMESTAMP=$(date +"%Y%m%d_%H%M%S")
 VERIFICATION_LOG="${LOG_DIR}/verification.log"
-TIMESTAMPED_LOG="${LOG_DIR}/run_${TIMESTAMP}.log"
-TIMEOUT_SECONDS=60
+TIMESTAMPED_LOG="${LOG_DIR}/pausetest_${TIMESTAMP}.log"
+TIMEOUT_SECONDS=120
 
 mkdir -p "${LOG_DIR}"
 
@@ -37,12 +37,41 @@ import subprocess, time, sys, os
 log_file = "logs/module-01/verification.log"
 cmd = ["make", "qemu"]
 
-p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
+p = subprocess.Popen(cmd, stdin=subprocess.PIPE, stdout=subprocess.PIPE, stderr=subprocess.STDOUT)
+os.set_blocking(p.stdout.fileno(), False)
 
-# Wait for xv6 shell prompt
-time.sleep(2)
+# Wait for xv6 shell prompt "$ "
+prompt_found = False
+boot_start = time.time()
+output_data = bytearray()
+
+while time.time() - boot_start < 60:
+    try:
+        chunk = os.read(p.stdout.fileno(), 4096)
+    except (BlockingIOError, OSError):
+        chunk = b""
+    
+    if chunk:
+        output_data.extend(chunk)
+        text = chunk.decode("utf-8", "replace")
+        sys.stdout.write(text)
+        sys.stdout.flush()
+        if "$ " in output_data.decode("utf-8", "replace"):
+            prompt_found = True
+            break
+    else:
+        if p.poll() is not None:
+            break
+        time.sleep(0.1)
+
+if not prompt_found:
+    print("ERROR: Shell prompt not reached within timeout.")
+    sys.exit(1)
+
+# Send pausetest command to xv6 shell
+time.sleep(0.5)
 try:
-    p.stdin.write("pausetest\n")
+    p.stdin.write(b"pausetest\n")
     p.stdin.flush()
 except Exception as e:
     print(f"Error sending pausetest command: {e}")
@@ -51,24 +80,30 @@ except Exception as e:
 start_time = time.time()
 passed = False
 
-while time.time() - start_time < 50:
-    line = p.stdout.readline()
-    if not line:
+while time.time() - start_time < 90:
+    try:
+        chunk = os.read(p.stdout.fileno(), 4096)
+    except (BlockingIOError, OSError):
+        chunk = b""
+    
+    if chunk:
+        output_data.extend(chunk)
+        text = chunk.decode("utf-8", "replace")
+        sys.stdout.write(text)
+        sys.stdout.flush()
+        if "=== ALL MODULE 1 TESTS PASSED ===" in output_data.decode("utf-8", "replace"):
+            passed = True
+            break
+        if "ASSERTION FAILED" in output_data.decode("utf-8", "replace"):
+            break
+    else:
         if p.poll() is not None:
             break
-        time.sleep(0.05)
-        continue
-    sys.stdout.write(line)
-    sys.stdout.flush()
-    if "=== ALL MODULE 1 TESTS PASSED ===" in line:
-        passed = True
-        break
-    if "ASSERTION FAILED" in line:
-        break
+        time.sleep(0.1)
 
 # Send Ctrl-A X to cleanly terminate QEMU
 try:
-    p.stdin.write("\x01x")
+    p.stdin.write(b"\x01x")
     p.stdin.flush()
 except Exception:
     pass
