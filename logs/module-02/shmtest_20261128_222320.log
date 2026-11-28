@@ -1,0 +1,50 @@
+==========================================================
+ xv6-riscv Module 2: Shared Memory Test Runner
+ Timestamp: Sat Nov 28 22:23:20 PKT 2026
+ Target Log: logs/module-02/verification.log
+==========================================================
+
+[BUILD] Compiling kernel and file system image with shmtest & pausetest...
+make: 'kernel/kernel' is up to date.
+make: 'fs.img' is up to date.
+
+[EXEC] Booting xv6 in QEMU (timeout: 150s) and invoking tests...
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 3 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+hart 1 starting
+hart 2 starting
+init: starting sh
+$ shmtest
+=== RUNNING MODULE 2 TEST SUITE (shmtest) ===
+[TC-013] PASS: Syscall dispatch numbers 25, 26, 27 and user stubs confirmed working.
+[TC-001] PASS: shmget created segment with valid shmid.
+[TC-002] PASS: Duplicate shmget with identical key returned matching shmid.
+[TC-003] PASS: shmat mapped segment successfully with full R/W permissions.
+[TC-004] PASS: Two-process bidirectional shared memory communication verified.
+[TC-005] PASS: Multi-process concurrent shared memory access verified across 3 workers.
+[TC-006] PASS: Reference count tracking through multiple attach/detach cycles verified.
+[TC-007] PASS: shmdt successfully unmapped virtual address and rejected double-detach.
+[TC-008] PASS: Physical memory frame freed on final detach and key reallocated cleanly.
+[TC-009] PASS: Automatic shared memory detachment on process exit verified.
+[TC-010] PASS: System call argument validation and boundary defenses verified.
+[TC-011] PASS: Multiple distinct shared memory segments attached and isolated.
+[TC-012] PASS: Shared memory virtual address isolation from heap expansion verified.
+=== ALL MODULE 2 TESTS PASSED ===
+$ pausetest
+=== RUNNING MODULE 1 TEST SUITE (pausetest) ===
+[TC-004] PASS: Syscall dispatch numbers 23 and 24 confirmed working.
+[TC-005] PASS: User header bindings and usys stubs compiled and linked cleanly.
+[TC-006] PASS: Invalid PIDs (negative, zero, out-of-range) cleanly rejected with -1.
+[TC-007] PASS: Protection of initproc (PID 1) verified, pause_proc(1) returned -1.
+[TC-008] PASS: Double pause correctly rejected with -1.
+[TC-009] PASS: Resume on unpaused processes (RUNNING/SLEEPING) rejected with -1.
+[TC-010] PASS: Pause/resume calls on ZOMBIE process rejected with -1; wait reaped cleanly.
+[TC-001] PASS: Child process 15 paused successfully and counter frozen.
+[TC-002] PASS: Process 15 resumed, counter resumed advancing, child exited cleanly.
+[TC-003] PASS: Self-pause and external resume executed successfully.
+[TC-011] PASS: Paused process successfully awakened and terminated by kill(), reaped by wait.
+[TC-012] PASS: Concurrency stress test passed across 4 concurrent processes without deadlock.
+=== ALL MODULE 1 TESTS PASSED ===
+$ 
