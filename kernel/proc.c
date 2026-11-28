@@ -125,6 +125,10 @@ found:
   p->pid = allocpid();
   p->state = USED;
   p->paused = 0;
+  for (int i = 0; i < MAX_SHM_PER_PROC; i++) {
+    p->shm[i].shmid = -1;
+    p->shm[i].va = 0;
+  }
 
   // Allocate a trapframe page.
   if ((p->trapframe = (struct trapframe *)kalloc()) == 0) {
@@ -156,6 +160,7 @@ found:
 static void
 freeproc(struct proc *p)
 {
+  kshm_exit(p);
   if (p->trapframe)
     kfree((void *)p->trapframe);
   p->trapframe = 0;
@@ -340,6 +345,9 @@ kexit(int status)
       p->ofile[fd] = 0;
     }
   }
+
+  // Detach any shared memory attachments
+  kshm_exit(p);
 
   begin_op();
   iput(p->cwd);

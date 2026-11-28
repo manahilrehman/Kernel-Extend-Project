@@ -106,6 +106,10 @@ extern uint64 sys_sync(void);
 /* MODULE 1: Process Pause/Resume */
 extern uint64 sys_pause_proc(void);
 extern uint64 sys_resume_proc(void);
+/* MODULE 2: Shared Memory */
+extern uint64 sys_shmget(void);
+extern uint64 sys_shmat(void);
+extern uint64 sys_shmdt(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -135,6 +139,10 @@ static uint64 (*syscalls[])(void) = {
   [SYS_sync]    = sys_sync,
   [SYS_pause_proc]  = sys_pause_proc,
   [SYS_resume_proc] = sys_resume_proc,
+  /* MODULE 2: Shared Memory */
+  [SYS_shmget]      = sys_shmget,
+  [SYS_shmat]       = sys_shmat,
+  [SYS_shmdt]       = sys_shmdt,
   // clang-format on
 };
 

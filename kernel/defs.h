@@ -104,6 +104,12 @@ void            yield(void);
 int             kpause_proc(int);
 int             kresume_proc(int);
 void            pause_yield(void);
+/* MODULE 2: Shared Memory */
+void            shminit(void);
+int             kshmget(int, int);
+uint64          kshmat(int);
+int             kshmdt(uint64);
+void            kshm_exit(struct proc *);
 int             either_copyout(int user_dst, uint64 dst, void *src, uint64 len);
 int             either_copyin(void *dst, int user_src, uint64 src, uint64 len);
 void            procdump(void);

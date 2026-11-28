@@ -127,3 +127,29 @@ sys_resume_proc(void)
   argint(0, &pid);
   return kresume_proc(pid);
 }
+
+/* MODULE 2: Shared Memory */
+uint64
+sys_shmget(void)
+{
+  int key, size;
+  argint(0, &key);
+  argint(1, &size);
+  return kshmget(key, size);
+}
+
+uint64
+sys_shmat(void)
+{
+  int shmid;
+  argint(0, &shmid);
+  return kshmat(shmid);
+}
+
+uint64
+sys_shmdt(void)
+{
+  uint64 addr;
+  argaddr(0, &addr);
+  return kshmdt(addr);
+}

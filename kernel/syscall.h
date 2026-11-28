@@ -24,3 +24,7 @@
 /* MODULE 1: Process Pause/Resume */
 #define SYS_pause_proc  23
 #define SYS_resume_proc 24
+/* MODULE 2: Shared Memory */
+#define SYS_shmget      25
+#define SYS_shmat       26
+#define SYS_shmdt       27

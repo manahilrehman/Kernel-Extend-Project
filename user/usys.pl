@@ -46,3 +46,7 @@ entry("sync");
 # MODULE 1: Process Pause/Resume
 entry("pause_proc");
 entry("resume_proc");
+# MODULE 2: Shared Memory
+entry("shmget");
+entry("shmat");
+entry("shmdt");

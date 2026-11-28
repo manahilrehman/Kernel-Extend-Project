@@ -28,6 +28,10 @@ int sync(void);
 /* MODULE 1: Process Pause/Resume */
 int pause_proc(int);
 int resume_proc(int);
+/* MODULE 2: Shared Memory */
+int shmget(int, int);
+void *shmat(int);
+int shmdt(const void *);
 
 // ulib.c
 int stat(const char *, struct stat *);
