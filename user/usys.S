@@ -140,3 +140,8 @@ fdinfo:
  li a7, SYS_fdinfo
  ecall
  ret
+.global klog
+klog:
+ li a7, SYS_klog
+ ecall
+ ret

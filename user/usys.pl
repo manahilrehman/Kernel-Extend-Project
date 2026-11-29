@@ -52,3 +52,5 @@ entry("shmat");
 entry("shmdt");
 # MODULE 3: File Descriptor Info
 entry("fdinfo");
+# MODULE 4: Kernel Log Buffer (dmesg)
+entry("klog");

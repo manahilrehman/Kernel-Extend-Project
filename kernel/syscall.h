@@ -30,3 +30,5 @@
 #define SYS_shmdt       27
 /* MODULE 3: File Descriptor Info */
 #define SYS_fdinfo      28
+/* MODULE 4: Kernel Log Buffer (dmesg) */
+#define SYS_klog        29

@@ -35,6 +35,8 @@ int shmdt(const void *);
 /* MODULE 3: File Descriptor Info */
 struct fd_info;
 int fdinfo(int, struct fd_info *);
+/* MODULE 4: Kernel Log Buffer (dmesg) */
+int klog(char *, int);
 
 // ulib.c
 int stat(const char *, struct stat *);

@@ -14,6 +14,7 @@
 #include "riscv.h"
 #include "defs.h"
 #include "proc.h"
+#include "klog.h"
 
 volatile int panicking = 0; // printing a panic message
 volatile int panicked = 0;  // spinning forever at end of a panic
@@ -22,6 +23,13 @@ volatile int panicked = 0;  // spinning forever at end of a panic
 static struct {
   struct spinlock lock;
 } pr;
+
+static void
+printc(int c)
+{
+  consputc(c);
+  klog_putc((char)c);
+}
 
 static char digits[] = "0123456789abcdef";
 
@@ -46,17 +54,17 @@ printint(long long xx, int base, int sign)
     buf[i++] = '-';
 
   while (--i >= 0)
-    consputc(buf[i]);
+    printc(buf[i]);
 }
 
 static void
 printptr(uint64 x)
 {
   int i;
-  consputc('0');
-  consputc('x');
+  printc('0');
+  printc('x');
   for (i = 0; i < (sizeof(uint64) * 2); i++, x <<= 4)
-    consputc(digits[x >> (sizeof(uint64) * 8 - 4)]);
+    printc(digits[x >> (sizeof(uint64) * 8 - 4)]);
 }
 
 // Print to the console.
@@ -73,7 +81,7 @@ printk(char *fmt, ...)
   va_start(ap, fmt);
   for (i = 0; (cx = fmt[i] & 0xff) != 0; i++) {
     if (cx != '%') {
-      consputc(cx);
+      printc(cx);
       continue;
     }
     i++;
@@ -110,20 +118,20 @@ printk(char *fmt, ...)
     } else if (c0 == 'p') {
       printptr(va_arg(ap, uint64));
     } else if (c0 == 'c') {
-      consputc(va_arg(ap, uint));
+      printc(va_arg(ap, uint));
     } else if (c0 == 's') {
       if ((s = va_arg(ap, char *)) == 0)
         s = "(null)";
       for (; *s; s++)
-        consputc(*s);
+        printc(*s);
     } else if (c0 == '%') {
-      consputc('%');
+      printc('%');
     } else if (c0 == 0) {
       break;
     } else {
       // Print unknown % sequence to draw attention.
-      consputc('%');
-      consputc(c0);
+      printc('%');
+      printc(c0);
     }
   }
   va_end(ap);

@@ -5,6 +5,7 @@
 #include "memlayout.h"
 #include "spinlock.h"
 #include "proc.h"
+#include "klog.h"
 #include "vm.h"
 
 uint64
@@ -152,4 +153,17 @@ sys_shmdt(void)
   uint64 addr;
   argaddr(0, &addr);
   return kshmdt(addr);
+}
+
+/* MODULE 4: Kernel Log Buffer (dmesg) */
+uint64
+sys_klog(void)
+{
+  uint64 ubuf;
+  int size;
+
+  argaddr(0, &ubuf);
+  argint(1, &size);
+
+  return klog_to_user(ubuf, size);
 }

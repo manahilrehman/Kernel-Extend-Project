@@ -79,6 +79,14 @@ int             pipewrite(struct pipe*, uint64, int);
 int             printk(char*, ...) __attribute__ ((format (printf, 1, 2)));
 void            panic(char*) __attribute__((noreturn));
 void            printkinit(void);
+/* MODULE 4: Kernel Log Buffer (dmesg) */
+void            klog_init(void);
+void            klog_putc(char);
+int             klog_read(char*, int);
+int             klog_to_user(uint64, int);
+#ifndef printf
+#define printf printk
+#endif
 
 // proc.c
 int             cpuid(void);

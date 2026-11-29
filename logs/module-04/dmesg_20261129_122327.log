@@ -1,0 +1,94 @@
+==========================================================
+ xv6-riscv Module 4: Kernel Log Buffer (dmesg) Test Runner
+ Timestamp: Sun Nov 29 12:23:27 PKT 2026
+ Target Log: logs/module-04/verification.log
+==========================================================
+
+[BUILD] Compiling kernel and file system image with dmesg, fdinfo, shmtest & pausetest...
+riscv64-linux-gnu-gcc -Wall -Werror -Wno-unknown-attributes -O -fno-omit-frame-pointer -ggdb -gdwarf-2 "-ffile-prefix-map=/mnt/c/Users/AzlanTech/OneDrive/Desktop/kernal extend project=." -march=rv64gc -std=gnu99 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-delete-null-pointer-checks -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie   -c -o kernel/printk.o kernel/printk.c
+riscv64-linux-gnu-gcc -Wall -Werror -Wno-unknown-attributes -O -fno-omit-frame-pointer -ggdb -gdwarf-2 "-ffile-prefix-map=/mnt/c/Users/AzlanTech/OneDrive/Desktop/kernal extend project=." -march=rv64gc -std=gnu99 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-delete-null-pointer-checks -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie   -c -o kernel/sysproc.o kernel/sysproc.c
+make: 'fs.img' is up to date.
+riscv64-linux-gnu-ld -z max-page-size=4096 -T kernel/kernel.ld -o kernel/kernel kernel/entry.o kernel/start.o kernel/console.o kernel/printk.o kernel/uart.o kernel/kalloc.o kernel/spinlock.o kernel/string.o kernel/main.o kernel/vm.o kernel/proc.o kernel/swtch.o kernel/trampoline.o kernel/trap.o kernel/syscall.o kernel/sysproc.o kernel/bio.o kernel/fs.o kernel/log.o kernel/sleeplock.o kernel/file.o kernel/pipe.o kernel/exec.o kernel/sysfile.o kernel/kernelvec.o kernel/plic.o kernel/virtio_disk.o kernel/shm.o kernel/klog.o 
+/usr/bin/riscv64-linux-gnu-ld.bfd: warning: kernel/kernel has a LOAD segment with RWX permissions
+riscv64-linux-gnu-objdump -S kernel/kernel > kernel/kernel.asm
+riscv64-linux-gnu-objdump -t kernel/kernel | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > kernel/kernel.sym
+
+[EXEC] Booting xv6 in QEMU (timeout: 150s) and invoking tests...
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 3 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+hart 2 starting
+hart 1 starting
+init: starting sh
+$ dmesg
+=== RUNNING MODULE 4 TEST SUITE (dmesg) ===
+[TC-012] PASS: Syscall dispatch number 29 and user stub confirmed working.
+[TC-001] PASS: Kernel boot messages captured in log buffer.
+3 dmesg: unknown sys call 999
+[TC-002] PASS: Runtime kernel printf interception verified.
+[TC-003] PASS: Ring buffer wrap-around and overwrite verified.
+[TC-004] PASS: Exact return byte count semantics verified.
+3 dmesg: unknown sys call 999
+3 dmesg: unknown sys call 999
+[TC-005] PASS: Partial buffer read verified.
+[TC-006] PASS: Large user buffer size clamping verified.
+[TC-007] PASS: Non-positive size argument rejection verified.
+[TC-008] PASS: NULL buffer pointer defense verified.
+[TC-009] PASS: Invalid and unmapped pointer defense verified.
+[TC-010] PASS: Chronological message ordering verified.
+[TC-011] PASS: Concurrency stress test passed without deadlock.
+=== ALL MODULE 4 TESTS PASSED ===
+
+--- DMESG KERNEL LOG BUFFER (146 bytes) ---
+
+xv6 kernel is booting
+
+hart 2 starting
+hart 1 starting
+3 dmesg: unknown sys call 999
+3 dmesg: unknown sys call 999
+3 dmesg: unknown sys call 999
+
+--- END DMESG ---
+$ fdinfo
+=== RUNNING MODULE 3 TEST SUITE (fdinfo) ===
+[TC-013] PASS: Syscall dispatch number 28 and user stub confirmed working.
+[TC-001] PASS: Standard file descriptors 0, 1, 2 verified.
+[TC-002] PASS: Newly created regular file metadata verified.
+[TC-003] PASS: Offset and size advancement on write verified.
+[TC-004] PASS: Read-only flags and offset advancement verified.
+[TC-005] PASS: Pipe read and write descriptors metadata verified.
+[TC-006] PASS: Reference count tracking via dup verified.
+[TC-007] PASS: Reference count tracking across fork verified.
+[TC-008] PASS: Negative and out-of-range descriptor rejection verified.
+[TC-009] PASS: Unallocated and closed descriptor rejection verified.
+[TC-010] PASS: Null and invalid pointer defense verified.
+[TC-011] PASS: Directory descriptor metadata verified.
+[TC-012] PASS: Write-only mode flags and offset verified.
+=== ALL MODULE 3 TESTS PASSED ===
+$ shmtest
+=== RUNNING MODULE 2 TEST SUITE (shmtest) ===
+[TC-013] PASS: Syscall dispatch numbers 25, 26, 27 and user stubs confirmed working.
+[TC-001] PASS: shmget created segment with valid shmid.
+[TC-002] PASS: Duplicate shmget with identical key returned matching shmid.
+[TC-003] PASS: shmat mapped segment successfully with full R/W permissions.
+[TC-004] PASS: Two-process bidirectional shared memory communication verified.
+[TC-005] PASS: Multi-process concurrent shared memory access verified across 3 workers.
+[TC-006] PASS: Reference count tracking through multiple attach/detach cycles verified.
+[TC-007] PASS: shmdt successfully unmapped virtual address and rejected double-detach.
+[TC-008] PASS: Physical memory frame freed on final detach and key reallocated cleanly.
+[TC-009] PASS: Automatic shared memory detachment on process exit verified.
+[TC-010] PASS: System call argument validation and boundary defenses verified.
+[TC-011] PASS: Multiple distinct shared memory segments attached and isolated.
+[TC-012] PASS: Shared memory virtual address isolation from heap expansion verified.
+=== ALL MODULE 2 TESTS PASSED ===
+$ pausetest
+=== RUNNING MODULE 1 TEST SUITE (pausetest) ===
+[TC-004] PASS: Syscall dispatch numbers 23 and 24 confirmed working.
+[TC-005] PASS: User header bindings and usys stubs compiled and linked cleanly.
+[TC-006] PASS: Invalid PIDs (negative, zero, out-of-range) cleanly rejected with -1.
+[TC-007] PASS: Protection of initproc (PID 1) verified, pause_proc(1) returned -1.
+[TC-008] PASS: Double pause correctly rejected with -1.
+[TC-009] PASS: Resume on unpaused processes (RUNNING/SLEEPING) rejected with -1.
+[TC-010] PASS: Pause/resume calls on ZOMBIE process rejected with -1; wait reaped cleanly.
