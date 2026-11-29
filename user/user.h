@@ -37,6 +37,10 @@ struct fd_info;
 int fdinfo(int, struct fd_info *);
 /* MODULE 4: Kernel Log Buffer (dmesg) */
 int klog(char *, int);
+/* MODULE 5: User IDs and File Permissions */
+int setuid(int);
+int getuid(void);
+int chmod(const char *, int);
 
 // ulib.c
 int stat(const char *, struct stat *);

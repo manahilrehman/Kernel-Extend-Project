@@ -145,3 +145,18 @@ klog:
  li a7, SYS_klog
  ecall
  ret
+.global setuid
+setuid:
+ li a7, SYS_setuid
+ ecall
+ ret
+.global getuid
+getuid:
+ li a7, SYS_getuid
+ ecall
+ ret
+.global chmod
+chmod:
+ li a7, SYS_chmod
+ ecall
+ ret

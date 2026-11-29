@@ -157,6 +157,7 @@ UPROGS=\
 	$U/_shmtest\
 	$U/_fdinfo\
 	$U/_dmesg\
+	$U/_permtest\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

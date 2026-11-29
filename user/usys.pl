@@ -54,3 +54,7 @@ entry("shmdt");
 entry("fdinfo");
 # MODULE 4: Kernel Log Buffer (dmesg)
 entry("klog");
+# MODULE 5: User IDs and File Permissions
+entry("setuid");
+entry("getuid");
+entry("chmod");

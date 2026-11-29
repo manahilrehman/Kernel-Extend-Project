@@ -167,3 +167,35 @@ sys_klog(void)
 
   return klog_to_user(ubuf, size);
 }
+
+/* MODULE 5: User IDs and File Permissions */
+uint64
+sys_getuid(void)
+{
+  return myproc()->uid;
+}
+
+uint64
+sys_setuid(void)
+{
+  int uid;
+  argint(0, &uid);
+
+  if (uid < 0)
+    return -1;
+
+  struct proc *p = myproc();
+
+  // Root (UID 0) can change to any valid non-negative UID
+  if (p->uid == 0) {
+    p->uid = uid;
+    return 0;
+  }
+
+  // Non-root can only set to current UID (no-op success)
+  if (p->uid == uid)
+    return 0;
+
+  // Non-root denied assuming another UID
+  return -1;
+}

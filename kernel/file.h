@@ -26,6 +26,8 @@ struct inode {
   short minor;
   short nlink;
   uint size;
+  short uid;  // Owner User ID (Module 5)
+  short mode; // Permission bitmask (Module 5)
   uint addrs[NDIRECT + 1];
 };
 

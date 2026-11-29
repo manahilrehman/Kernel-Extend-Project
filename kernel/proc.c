@@ -125,6 +125,7 @@ found:
   p->pid = allocpid();
   p->state = USED;
   p->paused = 0;
+  p->uid = 0; // Default root identity
   for (int i = 0; i < MAX_SHM_PER_PROC; i++) {
     p->shm[i].shmid = -1;
     p->shm[i].va = 0;
@@ -293,6 +294,8 @@ kfork(void)
     if (p->ofile[i])
       np->ofile[i] = filedup(p->ofile[i]);
   np->cwd = idup(p->cwd);
+
+  np->uid = p->uid; // Child inherits parent's UID across fork()
 
   safestrcpy(np->name, p->name, sizeof(p->name));
 

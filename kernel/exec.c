@@ -6,6 +6,7 @@
 #include "proc.h"
 #include "defs.h"
 #include "elf.h"
+#include "stat.h"
 
 static int loadseg(pde_t *, uint64, struct inode *, uint, uint);
 
@@ -44,6 +45,10 @@ kexec(char *path, char **argv)
     return -1;
   }
   ilock(ip);
+
+  // MODULE 5: Enforce execute permission
+  if (check_perm(ip, PERM_EXEC) < 0)
+    goto bad;
 
   // Read the ELF header.
   if (readi(ip, 0, (uint64)&elf, 0, sizeof(elf)) != sizeof(elf))

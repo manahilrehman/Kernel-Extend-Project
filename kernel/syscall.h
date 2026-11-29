@@ -32,3 +32,7 @@
 #define SYS_fdinfo      28
 /* MODULE 4: Kernel Log Buffer (dmesg) */
 #define SYS_klog        29
+/* MODULE 5: User IDs and File Permissions */
+#define SYS_setuid      30
+#define SYS_getuid      31
+#define SYS_chmod       32

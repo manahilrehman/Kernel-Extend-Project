@@ -114,6 +114,10 @@ extern uint64 sys_shmdt(void);
 extern uint64 sys_fdinfo(void);
 /* MODULE 4: Kernel Log Buffer (dmesg) */
 extern uint64 sys_klog(void);
+/* MODULE 5: User IDs and File Permissions */
+extern uint64 sys_setuid(void);
+extern uint64 sys_getuid(void);
+extern uint64 sys_chmod(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -151,6 +155,10 @@ static uint64 (*syscalls[])(void) = {
   [SYS_fdinfo]      = sys_fdinfo,
   /* MODULE 4: Kernel Log Buffer (dmesg) */
   [SYS_klog]        = sys_klog,
+  /* MODULE 5: User IDs and File Permissions */
+  [SYS_setuid]      = sys_setuid,
+  [SYS_getuid]      = sys_getuid,
+  [SYS_chmod]       = sys_chmod,
   // clang-format on
 };
 

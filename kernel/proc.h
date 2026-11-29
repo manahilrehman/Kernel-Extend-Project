@@ -107,4 +107,7 @@ struct proc {
 
   /* MODULE 2: Shared Memory */
   struct proc_shm shm[MAX_SHM_PER_PROC];
+
+  /* MODULE 5: User IDs and File Permissions */
+  int uid;                     // User ID of process (0 = root)
 };

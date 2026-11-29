@@ -237,6 +237,8 @@ iupdate(struct inode *ip)
   dip->minor = ip->minor;
   dip->nlink = ip->nlink;
   dip->size = ip->size;
+  dip->uid = ip->uid;
+  dip->mode = ip->mode;
   memmove(dip->addrs, ip->addrs, sizeof(ip->addrs));
   log_write(bp);
   brelse(bp);
@@ -310,6 +312,8 @@ ilock(struct inode *ip)
     ip->minor = dip->minor;
     ip->nlink = dip->nlink;
     ip->size = dip->size;
+    ip->uid = dip->uid;
+    ip->mode = dip->mode;
     memmove(ip->addrs, dip->addrs, sizeof(ip->addrs));
     brelse(bp);
     ip->valid = 1;
@@ -326,6 +330,44 @@ iunlock(struct inode *ip)
     panic("iunlock");
 
   releasesleep(&ip->lock);
+}
+
+/* MODULE 5: User IDs and File Permissions
+ * Evaluates whether the calling process has permission 'mask' (PERM_READ, PERM_WRITE, PERM_EXEC).
+ * Caller must hold ip->lock.
+ */
+int
+check_perm(struct inode *ip, int mask)
+{
+  struct proc *p = myproc();
+  if (p == 0)
+    return 0; // Kernel internal thread access permitted
+
+  // 1. Root (UID 0) Override
+  if (p->uid == 0) {
+    // If execution is requested, require at least one execute bit on the file
+    if (mask & PERM_EXEC) {
+      if ((ip->mode & 0111) == 0)
+        return -1; // Not executable by anyone
+    }
+    return 0; // Root has full read/write access
+  }
+
+  // 2. Select permission slice
+  int effective_bits;
+  if (p->uid == ip->uid) {
+    // Owner bits: shift bits [8:6] down to [2:0]
+    effective_bits = (ip->mode >> 6) & 07;
+  } else {
+    // World / other bits: bits [2:0]
+    effective_bits = ip->mode & 07;
+  }
+
+  // 3. Verify all requested permission bits
+  if ((effective_bits & mask) == mask)
+    return 0; // Permission granted
+
+  return -1; // Permission denied
 }
 
 // Mark the on-disk inode free.

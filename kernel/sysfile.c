@@ -221,6 +221,10 @@ sys_unlink(void)
   if (namecmp(name, ".") == 0 || namecmp(name, "..") == 0)
     goto bad;
 
+  // MODULE 5: Check write permission on parent directory dp
+  if (check_perm(dp, PERM_WRITE) < 0)
+    goto bad;
+
   if ((ip = dirlookup(dp, name, &off)) == 0)
     goto bad;
   ilock(ip);
@@ -271,6 +275,12 @@ create(char *path, short type, short major, short minor)
     return 0;
   }
 
+  // MODULE 5: Check write permission on parent directory dp
+  if (check_perm(dp, PERM_WRITE) < 0) {
+    iunlockput(dp);
+    return 0;
+  }
+
   // a new directory's ".." would push dp->nlink past its maximum
   if (type == T_DIR && dp->nlink >= NLINK_MAX) {
     iunlockput(dp);
@@ -280,8 +290,14 @@ create(char *path, short type, short major, short minor)
   if ((ip = dirlookup(dp, name, 0)) != 0) {
     iunlockput(dp);
     ilock(ip);
-    if (type == T_FILE && (ip->type == T_FILE || ip->type == T_DEVICE))
+    if (type == T_FILE && (ip->type == T_FILE || ip->type == T_DEVICE)) {
+      // MODULE 5: Check write permission on existing file
+      if (check_perm(ip, PERM_WRITE) < 0) {
+        iunlockput(ip);
+        return 0;
+      }
       return ip;
+    }
     iunlockput(ip);
     return 0;
   }
@@ -295,6 +311,12 @@ create(char *path, short type, short major, short minor)
   ip->major = major;
   ip->minor = minor;
   ip->nlink = 1;
+
+  // MODULE 5: Initialize ownership and permissions
+  struct proc *p = myproc();
+  ip->uid = p ? p->uid : 0;
+  ip->mode = (type == T_DIR) ? 0755 : 0644;
+
   iupdate(ip);
 
   if (type == T_DIR) { // Create . and .. entries.
@@ -353,6 +375,23 @@ sys_open(void)
     }
     ilock(ip);
     if (ip->type == T_DIR && omode != O_RDONLY) {
+      iunlockput(ip);
+      end_op();
+      return -1;
+    }
+
+    // MODULE 5: Check permissions based on open mode
+    int mask = 0;
+    if ((omode & 3) == O_RDONLY)
+      mask |= PERM_READ;
+    else if ((omode & 3) == O_WRONLY)
+      mask |= PERM_WRITE;
+    else if ((omode & 3) == O_RDWR)
+      mask |= (PERM_READ | PERM_WRITE);
+    if (omode & O_TRUNC)
+      mask |= PERM_WRITE;
+
+    if (check_perm(ip, mask) < 0) {
       iunlockput(ip);
       end_op();
       return -1;
@@ -545,4 +584,40 @@ sys_fdinfo(void)
     return -1;
 
   return fileinfo(f, info_addr);
+}
+
+/* MODULE 5: User IDs and File Permissions - chmod */
+uint64
+sys_chmod(void)
+{
+  char path[MAXPATH];
+  int mode;
+  struct inode *ip;
+  struct proc *p = myproc();
+
+  if (argstr(0, path, MAXPATH) < 0)
+    return -1;
+  argint(1, &mode);
+
+  begin_op();
+  if ((ip = namei(path)) == 0) {
+    end_op();
+    return -1;
+  }
+
+  ilock(ip);
+
+  // Only the owner of the file or root (UID 0) may change its permissions
+  if (p->uid != 0 && p->uid != ip->uid) {
+    iunlockput(ip);
+    end_op();
+    return -1;
+  }
+
+  ip->mode = (mode & 0777);
+  iupdate(ip);
+
+  iunlockput(ip);
+  end_op();
+  return 0;
 }

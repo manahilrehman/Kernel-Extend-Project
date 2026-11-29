@@ -233,6 +233,8 @@ ialloc(ushort type)
   din.type = xshort(type);
   din.nlink = xshort(1);
   din.size = xint(0);
+  din.uid = xshort(0);    // MODULE 5: Root owner
+  din.mode = xshort(0777); // MODULE 5: Full permissions for initial programs and root dir
   winode(inum, &din);
   return inum;
 }

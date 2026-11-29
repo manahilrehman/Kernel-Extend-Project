@@ -28,14 +28,17 @@ struct superblock {
 #define MAXFILE   (NDIRECT + NINDIRECT)
 #define NLINK_MAX 32767 // nlink is a short; refuse links past its maximum
 
-// On-disk inode structure
+// On-disk inode structure (padded to 128 bytes for block alignment)
 struct dinode {
   short type;              // File type
   short major;             // Major device number (T_DEVICE only)
   short minor;             // Minor device number (T_DEVICE only)
   short nlink;             // Number of links to inode in file system
   uint size;               // Size of file (bytes)
+  short uid;               // Owner User ID (Module 5)
+  short mode;              // Permission bitmask (Module 5)
   uint addrs[NDIRECT + 1]; // Data block addresses
+  char pad[60];            // Padding to enforce exactly 128 bytes
 };
 
 // Inodes per block.
