@@ -154,6 +154,7 @@ UPROGS=\
 	$U/_sync\
 	$U/_pausetest\
 	$U/_shmtest\
+	$U/_fdinfo\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

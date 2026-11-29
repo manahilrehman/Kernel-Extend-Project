@@ -50,3 +50,5 @@ entry("resume_proc");
 entry("shmget");
 entry("shmat");
 entry("shmdt");
+# MODULE 3: File Descriptor Info
+entry("fdinfo");

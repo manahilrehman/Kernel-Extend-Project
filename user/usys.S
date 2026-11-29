@@ -135,3 +135,8 @@ shmdt:
  li a7, SYS_shmdt
  ecall
  ret
+.global fdinfo
+fdinfo:
+ li a7, SYS_fdinfo
+ ecall
+ ret

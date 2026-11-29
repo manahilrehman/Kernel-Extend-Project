@@ -32,6 +32,9 @@ int resume_proc(int);
 int shmget(int, int);
 void *shmat(int);
 int shmdt(const void *);
+/* MODULE 3: File Descriptor Info */
+struct fd_info;
+int fdinfo(int, struct fd_info *);
 
 // ulib.c
 int stat(const char *, struct stat *);

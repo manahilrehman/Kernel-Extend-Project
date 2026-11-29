@@ -12,6 +12,7 @@
 #include "file.h"
 #include "stat.h"
 #include "proc.h"
+#include "fdinfo.h"
 
 struct devsw devsw[NDEV];
 struct {
@@ -100,6 +101,56 @@ filestat(struct file *f, uint64 addr)
     return 0;
   }
   return -1;
+}
+
+/* MODULE 3: File Descriptor Info */
+int
+fileinfo(struct file *f, uint64 addr)
+{
+  struct proc *p = myproc();
+  struct fd_info kinfo;
+
+  if (f == 0 || p == 0)
+    return -1;
+
+  memset(&kinfo, 0, sizeof(kinfo));
+
+  acquire(&ftable.lock);
+  kinfo.ref = f->ref;
+  kinfo.readable = f->readable ? 1 : 0;
+  kinfo.writable = f->writable ? 1 : 0;
+
+  if (f->type == FD_PIPE) {
+    kinfo.type = FD_TYPE_PIPE;
+    kinfo.offset = 0;
+    kinfo.size = 0;
+    kinfo.inum = 0;
+    kinfo.major = 0;
+    kinfo.minor = 0;
+  } else if (f->type == FD_INODE) {
+    kinfo.type = FD_TYPE_INODE;
+    kinfo.offset = f->off;
+    if (f->ip) {
+      kinfo.size = f->ip->size;
+      kinfo.inum = f->ip->inum;
+    }
+  } else if (f->type == FD_DEVICE) {
+    kinfo.type = FD_TYPE_DEVICE;
+    kinfo.offset = 0;
+    kinfo.major = f->major;
+    if (f->ip) {
+      kinfo.inum = f->ip->inum;
+      kinfo.minor = f->ip->minor;
+    }
+  } else {
+    kinfo.type = FD_TYPE_NONE;
+  }
+  release(&ftable.lock);
+
+  if (either_copyout(1, addr, &kinfo, sizeof(kinfo)) < 0)
+    return -1;
+
+  return 0;
 }
 
 // Read from file f.

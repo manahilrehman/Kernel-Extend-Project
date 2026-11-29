@@ -528,3 +528,21 @@ sys_pipe(void)
   }
   return 0;
 }
+
+/* MODULE 3: File Descriptor Info */
+uint64
+sys_fdinfo(void)
+{
+  int fd;
+  struct file *f;
+  uint64 info_addr;
+
+  argaddr(1, &info_addr);
+  if (info_addr == 0 || info_addr >= MAXVA)
+    return -1;
+
+  if (argfd(0, &fd, &f) < 0)
+    return -1;
+
+  return fileinfo(f, info_addr);
+}

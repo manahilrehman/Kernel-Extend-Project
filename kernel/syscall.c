@@ -110,6 +110,8 @@ extern uint64 sys_resume_proc(void);
 extern uint64 sys_shmget(void);
 extern uint64 sys_shmat(void);
 extern uint64 sys_shmdt(void);
+/* MODULE 3: File Descriptor Info */
+extern uint64 sys_fdinfo(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -143,6 +145,8 @@ static uint64 (*syscalls[])(void) = {
   [SYS_shmget]      = sys_shmget,
   [SYS_shmat]       = sys_shmat,
   [SYS_shmdt]       = sys_shmdt,
+  /* MODULE 3: File Descriptor Info */
+  [SYS_fdinfo]      = sys_fdinfo,
   // clang-format on
 };
 
