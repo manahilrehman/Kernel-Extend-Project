@@ -783,7 +783,7 @@ kpause_proc(int pid)
             return 0;
           }
           release(&p->lock);
-          for (volatile int d = 0; d < 1000; d++) ;
+          yield();
         }
       }
     }

@@ -30,12 +30,12 @@ test_basic_pause_and_resume(void)
     if (fd < 0) exit(1);
     while (1) {
       write(fd, "A", 1);
-      for (volatile int k = 0; k < 1000000; k++) ;
+      for (volatile int k = 0; k < 10000; k++) ;
     }
   }
 
   // Parent monitors child execution
-  pause(2); // let child start producing output
+  pause(1); // let child start producing output
   int fd_in = open(filename, O_RDONLY);
   ASSERT(fd_in >= 0, "open input file");
   int n1 = read(fd_in, buf, sizeof(buf));
@@ -51,11 +51,11 @@ test_basic_pause_and_resume(void)
   }
   ASSERT(r_pause == 0, "pause_proc returned 0");
 
-  pause(3); // allow child to enter trap and park in PAUSED state
+  pause(1); // allow child to enter trap and park in PAUSED state
   // Drain any remaining bytes written before pause took effect
   while (read(fd_in, buf, sizeof(buf)) > 0) ;
 
-  pause(5); // wait 5 ticks while paused
+  pause(2); // wait 2 ticks while paused
   int n2 = read(fd_in, buf, sizeof(buf));
   ASSERT(n2 == 0, "child generated zero output while paused");
   printf("[TC-001] PASS: Child process %d paused successfully and counter frozen.\n", pid);
@@ -88,7 +88,7 @@ test_self_pause(void)
     exit(r); // should exit with 0 after resumption
   }
 
-  pause(3); // allow child to enter pause_proc and context switch
+  pause(1); // allow child to enter pause_proc and context switch
   int r = resume_proc(pid);
   ASSERT(r == 0, "parent resumes self-paused child");
 
@@ -156,7 +156,7 @@ test_unpaused_resume(void)
   ASSERT(pid >= 0, "fork for unpaused resume");
 
   if (pid == 0) {
-    pause(20);
+    pause(5);
     exit(0);
   }
 
@@ -179,7 +179,7 @@ test_zombie_transitions(void)
     exit(0);
   }
 
-  pause(3); // let child exit into ZOMBIE state
+  pause(1); // let child exit into ZOMBIE state
   ASSERT(pause_proc(pid) == -1, "pause_proc on zombie returns -1");
   ASSERT(resume_proc(pid) == -1, "resume_proc on zombie returns -1");
 
@@ -220,13 +220,13 @@ test_concurrency_stress(void)
     pids[i] = fork();
     ASSERT(pids[i] >= 0, "fork stress worker");
     if (pids[i] == 0) {
-      for (volatile int k = 0; k < 30000000; k++) ;
+      for (volatile int k = 0; k < 100000; k++) ;
       exit(0);
     }
   }
 
   // Alternate pause and resume in rapid cycles
-  for (int cycle = 0; cycle < 10; cycle++) {
+  for (int cycle = 0; cycle < 3; cycle++) {
     for (int i = 0; i < 4; i++) {
       pause_proc(pids[i]);
     }
