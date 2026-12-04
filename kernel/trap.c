@@ -40,6 +40,10 @@ usertrap(void)
 {
   int which_dev = 0;
 
+  /* MODULE 10: TLB Flush Counter */
+  // Account for the two sfence.vma instructions executed in trampoline.S::uservec.
+  tlbstat_inc_ctx(2);
+
   if ((r_sstatus() & SSTATUS_SPP) != 0)
     panic("usertrap: not from user mode");
 
@@ -135,6 +139,10 @@ prepare_return(void)
 
   // set S Exception Program Counter to the saved user pc.
   w_sepc(p->trapframe->epc);
+
+  /* MODULE 10: TLB Flush Counter */
+  // Account for the two sfence.vma instructions executed next in trampoline.S::userret.
+  tlbstat_inc_ctx(2);
 }
 
 // interrupts and exceptions from kernel code go here via kernelvec,

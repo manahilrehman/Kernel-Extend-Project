@@ -66,3 +66,5 @@ entry("diskstat");
 entry("lockstat");
 # MODULE 9: CSR Dump
 entry("csrdump");
+# MODULE 10: TLB Flush Counter
+entry("tlbstat");

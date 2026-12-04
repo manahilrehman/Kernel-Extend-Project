@@ -180,3 +180,8 @@ csrdump:
  li a7, SYS_csrdump
  ecall
  ret
+.global tlbstat
+tlbstat:
+ li a7, SYS_tlbstat
+ ecall
+ ret

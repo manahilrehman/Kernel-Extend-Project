@@ -12,6 +12,7 @@ struct spinlock;
 struct sleeplock;
 struct stat;
 struct superblock;
+struct tlb_stats;
 
 // bio.c
 void            binit(void);
@@ -212,6 +213,8 @@ int             copyin(pagetable_t, uint64, char *, uint64, uint64);
 int             copyinstr(pagetable_t, uint64, char *, uint64, uint64);
 int             ismapped(pagetable_t, uint64);
 uint64          vmfault(pagetable_t, uint64, uint64, int);
+/* MODULE 10: TLB Flush Counter */
+void            tlbstat_snapshot(struct tlb_stats *);
 
 // plic.c
 void            plicinit(void);

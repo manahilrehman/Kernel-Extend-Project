@@ -45,7 +45,7 @@ forktest(void)
 
   print("fork test\n");
   30:	00000517          	auipc	a0,0x0
-  34:	48050513          	addi	a0,a0,1152 # 4b0 <csrdump+0xe>
+  34:	48850513          	addi	a0,a0,1160 # 4b8 <tlbstat+0xc>
   38:	fc9ff0ef          	jal	0 <print>
 
   for (n = 0; n < N; n++) {
@@ -67,7 +67,7 @@ forktest(void)
   if (n == N) {
     print("fork claimed to work N times!\n");
   52:	00000517          	auipc	a0,0x0
-  56:	4ae50513          	addi	a0,a0,1198 # 500 <csrdump+0x5e>
+  56:	4b650513          	addi	a0,a0,1206 # 508 <tlbstat+0x5c>
   5a:	fa7ff0ef          	jal	0 <print>
     exit(1);
   5e:	4505                	li	a0,1
@@ -80,7 +80,7 @@ forktest(void)
     if (wait(0) < 0) {
       print("wait stopped early\n");
   68:	00000517          	auipc	a0,0x0
-  6c:	45850513          	addi	a0,a0,1112 # 4c0 <csrdump+0x1e>
+  6c:	46050513          	addi	a0,a0,1120 # 4c8 <tlbstat+0x1c>
   70:	f91ff0ef          	jal	0 <print>
       exit(1);
   74:	4505                	li	a0,1
@@ -91,7 +91,7 @@ forktest(void)
   if (wait(0) != -1) {
     print("wait got too many\n");
   7a:	00000517          	auipc	a0,0x0
-  7e:	45e50513          	addi	a0,a0,1118 # 4d8 <csrdump+0x36>
+  7e:	46650513          	addi	a0,a0,1126 # 4e0 <tlbstat+0x34>
   82:	f7fff0ef          	jal	0 <print>
     exit(1);
   86:	4505                	li	a0,1
@@ -114,7 +114,7 @@ forktest(void)
 
   print("fork test OK\n");
   aa:	00000517          	auipc	a0,0x0
-  ae:	44650513          	addi	a0,a0,1094 # 4f0 <csrdump+0x4e>
+  ae:	44e50513          	addi	a0,a0,1102 # 4f8 <tlbstat+0x4c>
   b2:	f4fff0ef          	jal	0 <print>
 }
   b6:	60e2                	ld	ra,24(sp)
@@ -980,3 +980,13 @@ csrdump:
  4a6:	00000073          	ecall
  ret
  4aa:	8082                	ret
+
+00000000000004ac <tlbstat>:
+.global tlbstat
+tlbstat:
+ li a7, SYS_tlbstat
+ 4ac:	02500893          	li	a7,37
+ ecall
+ 4b0:	00000073          	ecall
+ ret
+ 4b4:	8082                	ret

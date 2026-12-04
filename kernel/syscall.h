@@ -44,3 +44,5 @@
 #define SYS_lockstat    35
 /* MODULE 9: CSR Dump */
 #define SYS_csrdump     36
+/* MODULE 10: TLB Flush Counter */
+#define SYS_tlbstat     37

@@ -126,6 +126,8 @@ extern uint64 sys_diskstat(void);
 extern uint64 sys_lockstat(void);
 /* MODULE 9: CSR Dump */
 extern uint64 sys_csrdump(void);
+/* MODULE 10: TLB Flush Counter */
+extern uint64 sys_tlbstat(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -175,6 +177,8 @@ static uint64 (*syscalls[])(void) = {
   [SYS_lockstat]    = sys_lockstat,
   /* MODULE 9: CSR Dump */
   [SYS_csrdump]     = sys_csrdump,
+  /* MODULE 10: TLB Flush Counter */
+  [SYS_tlbstat]     = sys_tlbstat,
   // clang-format on
 };
 

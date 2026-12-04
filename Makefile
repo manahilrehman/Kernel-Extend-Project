@@ -164,6 +164,7 @@ UPROGS=\
 	$U/_diskstat\
 	$U/_lockstattest\
 	$U/_csrdump\
+	$U/_tlbstat\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

@@ -1,0 +1,229 @@
+==========================================================
+ xv6-riscv Module 10: TLB Flush Counter Full-Suite Runner
+ Timestamp: Fri Dec  4 15:37:22 PKT 2026
+ Target Log: logs/module-10/verification.log
+==========================================================
+
+[BUILD] Compiling kernel and file system image with all 10 module test suites...
+make: 'kernel/kernel' is up to date.
+riscv64-linux-gnu-gcc -Wall -Werror -Wno-unknown-attributes -O -fno-omit-frame-pointer -ggdb -gdwarf-2 "-ffile-prefix-map=/mnt/c/Users/AzlanTech/OneDrive/Desktop/kernal extend project=." -march=rv64gc -std=gnu99 -MD -mcmodel=medany -ffreestanding -fno-common -nostdlib -fno-delete-null-pointer-checks -fno-builtin-strncpy -fno-builtin-strncmp -fno-builtin-strlen -fno-builtin-memset -fno-builtin-memmove -fno-builtin-memcmp -fno-builtin-log -fno-builtin-bzero -fno-builtin-strchr -fno-builtin-exit -fno-builtin-malloc -fno-builtin-putc -fno-builtin-free -fno-builtin-memcpy -Wno-main -fno-builtin-printf -fno-builtin-fprintf -fno-builtin-vprintf -I. -fno-stack-protector -fno-pie -no-pie   -c -o user/tlbstat.o user/tlbstat.c
+riscv64-linux-gnu-ld -z max-page-size=4096 -T user/user.ld -o user/_tlbstat user/tlbstat.o user/ulib.o user/usys.o user/printf.o user/umalloc.o
+riscv64-linux-gnu-objdump -S user/_tlbstat > user/tlbstat.asm
+riscv64-linux-gnu-objdump -t user/_tlbstat | sed '1,/SYMBOL TABLE/d; s/ .* / /; /^$/d' > user/tlbstat.sym
+mkfs/mkfs fs.img README user/_cat user/_echo user/_forktest user/_grep user/_init user/_kill user/_ln user/_ls user/_mkdir user/_rm user/_sh user/_stressfs user/_usertests user/_grind user/_wc user/_zombie user/_logstress user/_forphan user/_dorphan user/_sync user/_pausetest user/_shmtest user/_fdinfo user/_dmesg user/_permtest user/_datetest user/_diskstat user/_lockstattest user/_csrdump user/_tlbstat 
+nmeta 60 (boot, super, log blocks 31, inode blocks 26, bitmap blocks 1) blocks 1940 total 2000
+balloc: first 1687 blocks have been allocated
+balloc: write bitmap block at sector 59
+
+[EXEC] Booting xv6 in QEMU (timeout: 360s) and invoking all 10 module suites...
+qemu-system-riscv64 -machine virt -bios none -kernel kernel/kernel -m 128M -smp 3 -nographic -global virtio-mmio.force-legacy=false -drive file=fs.img,if=none,format=raw,id=x0 -device virtio-blk-device,drive=x0,bus=virtio-mmio-bus.0
+
+xv6 kernel is booting
+
+hart 1 starting
+hart 2 starting
+init: starting sh
+$ tlbstat
+=== RUNNING MODULE 10 TEST SUITE (tlbstat) ===
+[TC-011] PASS: Syscall dispatch number 37 (SYS_tlbstat) and user stubs confirmed working.
+  [TLBSTAT] Boot baseline: total=733 vm=9 ctx=724
+[TC-001] PASS: Baseline tlbstat(&st) succeeded with non-zero boot flush counters.
+[TC-002] PASS: Counter breakdown invariant (total == vm + ctx) verified.
+  [TLBSTAT] After pause/fork ctx switches: total=1733 vm=9 ctx=1724
+[TC-003] PASS: Context-switch and trap transitions advanced ctx_flushes.
+  [TLBSTAT] Before sbrk(-4096) x4: total=2309 vm=9 ctx=2300
+  [TLBSTAT] After sbrk(-4096) x4:  total=2573 vm=13 ctx=2560
+[TC-004] PASS: Heap shrink sbrk(-n) triggered sfence_vma() and incremented vm_flushes.
+[TC-005] PASS: Shared memory shmat()/shmdt() incremented vm_flushes (>= +2).
+  [TLBSTAT] Before fork/exec: total=3499 vm=15 ctx=3484
+tlbstat_exec_ok
+  [TLBSTAT] After fork/exec:  total=3752 vm=16 ctx=3736
+[TC-006] PASS: exec() page-table replacement incremented vm_flushes and ctx_flushes.
+[TC-007] PASS: Monotonic non-decreasing TLB flush counter behavior verified.
+  [TLBSTAT] Aggregate SMP delta: total=+2052 vm=+240 ctx=+1812
+[TC-008] PASS: Multi-core SMP atomic TLB flush stress test verified.
+[TC-009] PASS: NULL pointer rejected cleanly with -1.
+[TC-010] PASS: Invalid, unmapped, boundary, kernel, and read-only pointers rejected safely.
+  [TLBSTAT] Final summary: total=7881 vm=257 ctx=7624
+=== ALL MODULE 10 TESTS PASSED ===
+$ csrdump
+=== RUNNING MODULE 9 TEST SUITE (csrdump) ===
+[TC-011] PASS: Syscall dispatch number 36 (SYS_csrdump) and user stubs confirmed working.
+  [CSRDUMP] Supervisor CSR Snapshot:
+    sstatus=0x200000022 satp=0x8000000000087FFF scause=0x8 stval=0x0
+    sie=0x220 sip=0x0 sepc=0xE1E stvec=0x80006080
+[TC-001] PASS: Basic csrdump(&d) succeeded and populated struct csr_dump.
+[TC-002] PASS: satp reflects active Sv39 paging (mode=8, PPN != 0).
+[TC-003] PASS: sstatus flags verified (SPP=0, SIE=1, SPIE=1).
+[TC-004] PASS: sie supervisor interrupt enable bits (SEIE, STIE) verified.
+[TC-005] PASS: stvec (kernel trap vector) and sepc (user PC) plausibility verified.
+  [CSRDUMP] scause=0x8 stval=0x0
+[TC-006] PASS: scause and stval read safely in S-mode with valid trap cause.
+[TC-007] PASS: Consecutive csrdump() calls are non-destructive and consistent.
+[TC-008] PASS: Multi-process SMP csrdump() execution verified across 3 workers.
+[TC-009] PASS: NULL pointer rejected cleanly with -1.
+[TC-010] PASS: Invalid, unmapped, boundary, kernel, and read-only pointers rejected safely.
+=== ALL MODULE 9 TESTS PASSED ===
+$ lockstattest
+=== RUNNING MODULE 8 TEST SUITE (lockstattest) ===
+  [LOCKSTAT] Total registered kernel locks at boot: 242
+[TC-011] PASS: Syscall dispatch number 35 (SYS_lockstat) and user stubs confirmed working.
+  [LOCKSTAT] kmem (SPIN x1): acq=33812 spins=0 wait=0 hold=108410
+  [LOCKSTAT] bcache (SPIN x1): acq=1560 spins=0 wait=0 hold=8315
+  [LOCKSTAT] itable (SPIN x1): acq=68 spins=0 wait=0 hold=2260
+  [LOCKSTAT] proc (SPIN x64): acq=389316 spins=1893549 wait=368490 hold=3365125
+  [LOCKSTAT] virtio_disk (SPIN x1): acq=333 spins=296693 wait=35847 hold=522206
+[TC-001] PASS: Baseline lockstat() snapshot discovered active kernel spinlocks.
+  [LOCKSTAT] buffer (SLEEP x30): acq=777 spins=0 wait=0 hold=1740230
+  [LOCKSTAT] inode (SLEEP x50): acq=20 spins=0 wait=0 hold=1424561
+[TC-002] PASS: Sleep-lock instrumentation and LOCK_TYPE_SLEEP differentiation verified.
+[TC-003] PASS: Spinlock acq_count and hold_cycles advanced under kernel activity.
+[TC-004] PASS: Sleep-lock acq_count and hold_cycles advanced under file I/O.
+  [LOCKSTAT] Aggregate SMP delta: acq=+2443362 spins=+5928515 wait=+14596551 hold=+166819414
+[TC-005] PASS: SMP contention stress test and deadlock-free lockstat polling verified.
+[TC-006] PASS: Bounded buffer truncation (max = 1, max = 5) respected with zero overrun.
+[TC-007] PASS: Dynamic pipe lock registration and slot recycling verified across 350 cycles.
+[TC-008] PASS: Monotonicity invariant verified on static kernel locks.
+[TC-009] PASS: NULL buffer and non-positive max arguments rejected cleanly with -1.
+[TC-010] PASS: Invalid, unmapped, boundary, kernel, and read-only pointers rejected safely.
+  [LOCKSTAT] Final summary (242 locks):
+  [LOCKSTAT] kmem (SPIN x1): acq=35514 spins=0 wait=0 hold=119274
+  [LOCKSTAT] proc (SPIN x64): acq=3031604 spins=5187715 wait=1054315 hold=16129582
+  [LOCKSTAT] bcache (SPIN x1): acq=56764 spins=0 wait=0 hold=315124
+  [LOCKSTAT] buffer (SLEEP x30): acq=27943 spins=0 wait=0 hold=111475332
+  [LOCKSTAT] inode (SLEEP x50): acq=861 spins=22 wait=13398372 hold=30615659
+=== ALL MODULE 8 TESTS PASSED ===
+$ diskstat
+=== RUNNING MODULE 7 TEST SUITE (diskstat) ===
+  [DISKSTAT] Boot snapshot: read_ops=145 write_ops=1139 sectors_read=290 sectors_written=2278 bytes_read=148480 bytes_written=1166336 io_errors=0
+[TC-011] PASS: Syscall dispatch number 34 (SYS_diskstat) and user stubs confirmed working.
+[TC-001] PASS: Baseline diskstat(&st) succeeded with valid initial read metrics.
+  [DISKSTAT] After uncached reads: read_ops=291 write_ops=1787 sectors_read=582 sectors_written=3574 bytes_read=297984 bytes_written=1829888 io_errors=0
+[TC-002] PASS: Read ops, sectors read, and bytes read incremented on uncached disk reads.
+  [DISKSTAT] After writes: read_ops=316 write_ops=1911 sectors_read=632 sectors_written=3822 bytes_read=323584 bytes_written=1956864 io_errors=0
+[TC-003] PASS: Write ops, sectors written, and bytes written incremented on disk writes.
+[TC-004] PASS: Sector (2x) and byte (1024x) proportionality invariants verified.
+[TC-005] PASS: Monotonic non-decreasing counter behavior verified.
+[TC-006] PASS: Device io_errors counter baseline (0) and error accounting verified.
+[TC-007] PASS: Concurrent multi-process disk I/O and atomic snapshot consistency verified.
+[TC-008] PASS: NULL pointer rejected cleanly with -1.
+[TC-009] PASS: Invalid, unmapped, boundary, kernel, and read-only pointers rejected safely.
+[TC-010] PASS: Buffer cache hits do not inflate Virtio disk read counters.
+  [DISKSTAT] Final snapshot: read_ops=316 write_ops=2325 sectors_read=632 sectors_written=4650 bytes_read=323584 bytes_written=2380800 io_errors=0
+=== ALL MODULE 7 TESTS PASSED ===
+$ datetest
+=== RUNNING MODULE 6 TEST SUITE (datetest) ===
+  [RTC] Current hardware UTC time: 2026-12-04 10:38:08 UTC
+[TC-012] PASS: Syscall dispatch number 33 (SYS_gettime) and user stubs confirmed working.
+[TC-001] PASS: Hardware MMIO RTC mapped and read successfully.
+[TC-002] PASS: Valid year range verified (>= 2026).
+[TC-003] PASS: Valid month range verified (1 <= month <= 12).
+[TC-004] PASS: Valid day range verified (1 <= day <= max_days_in_month).
+[TC-005] PASS: Valid 24-hour range verified (0 <= hour <= 23).
+[TC-006] PASS: Valid minute range verified (0 <= minute <= 59).
+[TC-007] PASS: Valid second range verified (0 <= second <= 59).
+  [RTC] t1 = 2026-12-04 10:38:08 UTC
+  [RTC] t2 = 2026-12-04 10:38:10 UTC
+[TC-008] PASS: Monotonic time advancement verified across delay.
+[TC-009] PASS: NULL pointer rejected cleanly with -1.
+[TC-010] PASS: Invalid and unmapped high pointers rejected safely.
+[TC-011] PASS: Calendar conversion leap-year and month-boundary math verified.
+=== ALL MODULE 6 TESTS PASSED ===
+$ permtest
+=== RUNNING MODULE 5 TEST SUITE (permtest) ===
+[TC-017] PASS: Syscall dispatch numbers 30, 31, 32 and user stubs confirmed working.
+[TC-001] PASS: Initial process UID is root (0).
+[TC-002] PASS: Root successfully changed process UID via setuid().
+[TC-003] PASS: Unprivileged process denied assuming other UIDs.
+[TC-004] PASS: Unprivileged process successfully called setuid() with own UID.
+[TC-005] PASS: Negative UID arguments rejected with -1.
+[TC-006] PASS: Child process inherits parent UID across fork().
+[TC-007] PASS: Newly created file is owned by creator process UID.
+[TC-008] PASS: Owner can read and write file with 0600 permissions.
+[TC-009] PASS: Non-owner denied read and write access on 0600 file.
+[TC-010] PASS: Non-owner read permitted on 0644 file, write denied.
+[TC-011] PASS: Owner successfully modified file permissions via chmod().
+[TC-012] PASS: Non-owner denied modifying file permissions via chmod().
+[TC-013] PASS: Root successfully modified permissions of non-root file via chmod().
+[TC-014] PASS: Root successfully bypassed 0000 mode read and write restrictions.
+exec_perm_ok
+[TC-015] PASS: Execute permission enforcement on exec() verified.
+[TC-016] PASS: Directory write permission required to create and unlink files.
+=== ALL MODULE 5 TESTS PASSED ===
+$ dmesg
+=== RUNNING MODULE 4 TEST SUITE (dmesg) ===
+[TC-012] PASS: Syscall dispatch number 29 and user stub confirmed working.
+[TC-001] PASS: Kernel boot messages captured in log buffer.
+51 dmesg: unknown sys call 999
+[TC-002] PASS: Runtime kernel printf interception verified.
+[TC-003] PASS: Ring buffer wrap-around and overwrite verified.
+[TC-004] PASS: Exact return byte count semantics verified.
+51 dmesg: unknown sys call 999
+51 dmesg: unknown sys call 999
+[TC-005] PASS: Partial buffer read verified.
+[TC-006] PASS: Large user buffer size clamping verified.
+[TC-007] PASS: Non-positive size argument rejection verified.
+[TC-008] PASS: NULL buffer pointer defense verified.
+[TC-009] PASS: Invalid and unmapped pointer defense verified.
+[TC-010] PASS: Chronological message ordering verified.
+[TC-011] PASS: Concurrency stress test passed without deadlock.
+=== ALL MODULE 4 TESTS PASSED ===
+
+--- DMESG KERNEL LOG BUFFER (149 bytes) ---
+
+xv6 kernel is booting
+
+hart 1 starting
+hart 2 starting
+51 dmesg: unknown sys call 999
+51 dmesg: unknown sys call 999
+51 dmesg: unknown sys call 999
+
+--- END DMESG ---
+$ fdinfo
+=== RUNNING MODULE 3 TEST SUITE (fdinfo) ===
+[TC-013] PASS: Syscall dispatch number 28 and user stub confirmed working.
+[TC-001] PASS: Standard file descriptors 0, 1, 2 verified.
+[TC-002] PASS: Newly created regular file metadata verified.
+[TC-003] PASS: Offset and size advancement on write verified.
+[TC-004] PASS: Read-only flags and offset advancement verified.
+[TC-005] PASS: Pipe read and write descriptors metadata verified.
+[TC-006] PASS: Reference count tracking via dup verified.
+[TC-007] PASS: Reference count tracking across fork verified.
+[TC-008] PASS: Negative and out-of-range descriptor rejection verified.
+[TC-009] PASS: Unallocated and closed descriptor rejection verified.
+[TC-010] PASS: Null and invalid pointer defense verified.
+[TC-011] PASS: Directory descriptor metadata verified.
+[TC-012] PASS: Write-only mode flags and offset verified.
+=== ALL MODULE 3 TESTS PASSED ===
+$ shmtest
+=== RUNNING MODULE 2 TEST SUITE (shmtest) ===
+[TC-013] PASS: Syscall dispatch numbers 25, 26, 27 and user stubs confirmed working.
+[TC-001] PASS: shmget created segment with valid shmid.
+[TC-002] PASS: Duplicate shmget with identical key returned matching shmid.
+[TC-003] PASS: shmat mapped segment successfully with full R/W permissions.
+[TC-004] PASS: Two-process bidirectional shared memory communication verified.
+[TC-005] PASS: Multi-process concurrent shared memory access verified across 3 workers.
+[TC-006] PASS: Reference count tracking through multiple attach/detach cycles verified.
+[TC-007] PASS: shmdt successfully unmapped virtual address and rejected double-detach.
+[TC-008] PASS: Physical memory frame freed on final detach and key reallocated cleanly.
+[TC-009] PASS: Automatic shared memory detachment on process exit verified.
+[TC-010] PASS: System call argument validation and boundary defenses verified.
+[TC-011] PASS: Multiple distinct shared memory segments attached and isolated.
+[TC-012] PASS: Shared memory virtual address isolation from heap expansion verified.
+=== ALL MODULE 2 TESTS PASSED ===
+$ pausetest
+=== RUNNING MODULE 1 TEST SUITE (pausetest) ===
+[TC-004] PASS: Syscall dispatch numbers 23 and 24 confirmed working.
+[TC-005] PASS: User header bindings and usys stubs compiled and linked cleanly.
+[TC-006] PASS: Invalid PIDs (negative, zero, out-of-range) cleanly rejected with -1.
+[TC-007] PASS: Protection of initproc (PID 1) verified, pause_proc(1) returned -1.
+[TC-008] PASS: Double pause correctly rejected with -1.
+[TC-009] PASS: Resume on unpaused processes (RUNNING/SLEEPING) rejected with -1.
+[TC-010] PASS: Pause/resume calls on ZOMBIE process rejected with -1; wait reaped cleanly.
+[TC-001] PASS: Child process 69 paused successfully and counter frozen.
+[TC-002] PASS: Process 69 resumed, counter resumed advancing, child exited cleanly.
+[TC-003] PASS: Self-pause and external resume executed successfully.
+[TC-011] PASS: Paused process successfully awakened and terminated by kill(), reaped by wait.
+[TC-012] PASS: Concurrency stress test passed across 4 concurrent processes without deadlock.
+=== ALL MODULE 1 TESTS PASSED ===

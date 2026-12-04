@@ -7,6 +7,19 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "fs.h"
+#include "tlbstat.h"
+
+/* MODULE 10: TLB Flush Counter */
+uint64 tlb_vm_flushes = 0;
+uint64 tlb_ctx_flushes = 0;
+
+void
+tlbstat_snapshot(struct tlb_stats *st)
+{
+  st->vm_flushes = __atomic_load_n(&tlb_vm_flushes, __ATOMIC_RELAXED);
+  st->ctx_flushes = __atomic_load_n(&tlb_ctx_flushes, __ATOMIC_RELAXED);
+  st->total_flushes = st->vm_flushes + st->ctx_flushes;
+}
 
 /*
  * the kernel's page table.
@@ -258,6 +271,8 @@ uvmdealloc(pagetable_t pagetable, uint64 oldsz, uint64 newsz)
   if (PGROUNDUP(newsz) < PGROUNDUP(oldsz)) {
     int npages = (PGROUNDUP(oldsz) - PGROUNDUP(newsz)) / PGSIZE;
     uvmunmap(pagetable, PGROUNDUP(newsz), npages, 1);
+    /* MODULE 10: TLB Flush Counter */
+    sfence_vma();
   }
 
   return newsz;

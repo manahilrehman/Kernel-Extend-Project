@@ -53,6 +53,9 @@ int lockstat(struct lock_stat *, int);
 /* MODULE 9: CSR Dump */
 struct csr_dump;
 int csrdump(struct csr_dump *);
+/* MODULE 10: TLB Flush Counter */
+struct tlb_stats;
+int tlbstat(struct tlb_stats *);
 
 // ulib.c
 int stat(const char *, struct stat *);

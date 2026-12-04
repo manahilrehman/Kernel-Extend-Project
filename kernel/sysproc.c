@@ -9,6 +9,7 @@
 #include "diskstat.h"
 #include "lockstat.h"
 #include "csrdump.h"
+#include "tlbstat.h"
 #include "klog.h"
 #include "vm.h"
 
@@ -280,6 +281,27 @@ sys_csrdump(void)
   read_supervisor_csrs(&kcsr);
 
   if (either_copyout(1, uaddr, &kcsr, sizeof(kcsr)) < 0)
+    return -1;
+
+  return 0;
+}
+
+/* MODULE 10: TLB Flush Counter */
+uint64
+sys_tlbstat(void)
+{
+  uint64 uaddr;
+  struct tlb_stats kst;
+
+  argaddr(0, &uaddr);
+
+  // Validate user-space pointer bounds against NULL, MAXVA, and uint64 wraparound.
+  if (uaddr == 0 || uaddr >= MAXVA || uaddr > MAXVA - sizeof(struct tlb_stats))
+    return -1;
+
+  tlbstat_snapshot(&kst);
+
+  if (either_copyout(1, uaddr, &kst, sizeof(kst)) < 0)
     return -1;
 
   return 0;

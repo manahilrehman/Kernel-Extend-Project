@@ -359,12 +359,23 @@ r_ra()
   return x;
 }
 
+/* MODULE 10: TLB Flush Counter */
+extern uint64 tlb_vm_flushes;
+extern uint64 tlb_ctx_flushes;
+
+static inline void
+tlbstat_inc_ctx(uint64 n)
+{
+  __atomic_fetch_add(&tlb_ctx_flushes, n, __ATOMIC_RELAXED);
+}
+
 // flush the TLB.
 static inline void
 sfence_vma()
 {
   // the zero, zero means flush all TLB entries.
   asm volatile("sfence.vma zero, zero" ::: "memory");
+  __atomic_fetch_add(&tlb_vm_flushes, 1, __ATOMIC_RELAXED);
 }
 
 // fence for memory-mapped IO
