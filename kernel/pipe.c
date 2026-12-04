@@ -68,6 +68,8 @@ pipeclose(struct pipe *pi, int writable)
   }
   if (pi->readopen == 0 && pi->writeopen == 0) {
     release(&pi->lock);
+    /* MODULE 8: Lock Statistics */
+    destroylock(&pi->lock);
     kfree((char *)pi);
   } else
     release(&pi->lock);

@@ -62,3 +62,5 @@ entry("chmod");
 entry("gettime");
 # MODULE 7: Virtio Disk Statistics
 entry("diskstat");
+# MODULE 8: Lock Statistics
+entry("lockstat");

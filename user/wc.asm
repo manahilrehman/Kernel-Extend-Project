@@ -49,7 +49,7 @@ wc(int fd, char *name)
         l++;
       if (strchr(" \r\t\n\v", buf[i]))
   3c:	00001a17          	auipc	s4,0x1
-  40:	a34a0a13          	addi	s4,s4,-1484 # a70 <malloc+0xf2>
+  40:	a44a0a13          	addi	s4,s4,-1468 # a80 <malloc+0xf8>
   while ((n = read(fd, buf, sizeof(buf))) > 0) {
   44:	a035                	j	70 <wc+0x70>
       if (strchr(" \r\t\n\v", buf[i]))
@@ -100,8 +100,8 @@ wc(int fd, char *name)
   9a:	8662                	mv	a2,s8
   9c:	85de                	mv	a1,s7
   9e:	00001517          	auipc	a0,0x1
-  a2:	9f250513          	addi	a0,a0,-1550 # a90 <malloc+0x112>
-  a6:	021000ef          	jal	8c6 <printf>
+  a2:	a0250513          	addi	a0,a0,-1534 # aa0 <malloc+0x118>
+  a6:	02b000ef          	jal	8d0 <printf>
 }
   aa:	70e6                	ld	ra,120(sp)
   ac:	7446                	ld	s0,112(sp)
@@ -120,8 +120,8 @@ wc(int fd, char *name)
   c6:	8082                	ret
     printf("wc: read error\n");
   c8:	00001517          	auipc	a0,0x1
-  cc:	9b850513          	addi	a0,a0,-1608 # a80 <malloc+0x102>
-  d0:	7f6000ef          	jal	8c6 <printf>
+  cc:	9c850513          	addi	a0,a0,-1592 # a90 <malloc+0x108>
+  d0:	001000ef          	jal	8d0 <printf>
     exit(1);
   d4:	4505                	li	a0,1
   d6:	33c000ef          	jal	412 <exit>
@@ -181,7 +181,7 @@ main(int argc, char *argv[])
  130:	e44e                	sd	s3,8(sp)
     wc(0, "");
  132:	00001597          	auipc	a1,0x1
- 136:	94658593          	addi	a1,a1,-1722 # a78 <malloc+0xfa>
+ 136:	95658593          	addi	a1,a1,-1706 # a88 <malloc+0x100>
  13a:	4501                	li	a0,0
  13c:	ec5ff0ef          	jal	0 <wc>
     exit(0);
@@ -190,8 +190,8 @@ main(int argc, char *argv[])
       printf("wc: cannot open %s\n", argv[i]);
  146:	00093583          	ld	a1,0(s2)
  14a:	00001517          	auipc	a0,0x1
- 14e:	95650513          	addi	a0,a0,-1706 # aa0 <malloc+0x122>
- 152:	774000ef          	jal	8c6 <printf>
+ 14e:	96650513          	addi	a0,a0,-1690 # ab0 <malloc+0x128>
+ 152:	77e000ef          	jal	8d0 <printf>
       exit(1);
  156:	4505                	li	a0,1
  158:	2ba000ef          	jal	412 <exit>
@@ -1018,761 +1018,771 @@ diskstat:
  ret
  51e:	8082                	ret
 
-0000000000000520 <putc>:
+0000000000000520 <lockstat>:
+.global lockstat
+lockstat:
+ li a7, SYS_lockstat
+ 520:	02300893          	li	a7,35
+ ecall
+ 524:	00000073          	ecall
+ ret
+ 528:	8082                	ret
+
+000000000000052a <putc>:
 
 static char digits[] = "0123456789ABCDEF";
 
 static void
 putc(int fd, char c)
 {
- 520:	1101                	addi	sp,sp,-32
- 522:	ec06                	sd	ra,24(sp)
- 524:	e822                	sd	s0,16(sp)
- 526:	1000                	addi	s0,sp,32
- 528:	feb407a3          	sb	a1,-17(s0)
+ 52a:	1101                	addi	sp,sp,-32
+ 52c:	ec06                	sd	ra,24(sp)
+ 52e:	e822                	sd	s0,16(sp)
+ 530:	1000                	addi	s0,sp,32
+ 532:	feb407a3          	sb	a1,-17(s0)
   write(fd, &c, 1);
- 52c:	4605                	li	a2,1
- 52e:	fef40593          	addi	a1,s0,-17
- 532:	f01ff0ef          	jal	432 <write>
+ 536:	4605                	li	a2,1
+ 538:	fef40593          	addi	a1,s0,-17
+ 53c:	ef7ff0ef          	jal	432 <write>
 }
- 536:	60e2                	ld	ra,24(sp)
- 538:	6442                	ld	s0,16(sp)
- 53a:	6105                	addi	sp,sp,32
- 53c:	8082                	ret
+ 540:	60e2                	ld	ra,24(sp)
+ 542:	6442                	ld	s0,16(sp)
+ 544:	6105                	addi	sp,sp,32
+ 546:	8082                	ret
 
-000000000000053e <printint>:
+0000000000000548 <printint>:
 
 static void
 printint(int fd, long long xx, int base, int sgn)
 {
- 53e:	715d                	addi	sp,sp,-80
- 540:	e486                	sd	ra,72(sp)
- 542:	e0a2                	sd	s0,64(sp)
- 544:	f84a                	sd	s2,48(sp)
- 546:	f44e                	sd	s3,40(sp)
- 548:	0880                	addi	s0,sp,80
- 54a:	892a                	mv	s2,a0
+ 548:	715d                	addi	sp,sp,-80
+ 54a:	e486                	sd	ra,72(sp)
+ 54c:	e0a2                	sd	s0,64(sp)
+ 54e:	f84a                	sd	s2,48(sp)
+ 550:	f44e                	sd	s3,40(sp)
+ 552:	0880                	addi	s0,sp,80
+ 554:	892a                	mv	s2,a0
   char buf[20];
   int i, neg;
   unsigned long long x;
 
   neg = 0;
   if (sgn && xx < 0) {
- 54c:	c6d1                	beqz	a3,5d8 <printint+0x9a>
- 54e:	0805d563          	bgez	a1,5d8 <printint+0x9a>
+ 556:	c6d1                	beqz	a3,5e2 <printint+0x9a>
+ 558:	0805d563          	bgez	a1,5e2 <printint+0x9a>
     neg = 1;
     x = -xx;
- 552:	40b005b3          	neg	a1,a1
+ 55c:	40b005b3          	neg	a1,a1
     neg = 1;
- 556:	4305                	li	t1,1
+ 560:	4305                	li	t1,1
   } else {
     x = xx;
   }
 
   i = 0;
- 558:	fb840993          	addi	s3,s0,-72
+ 562:	fb840993          	addi	s3,s0,-72
   neg = 0;
- 55c:	86ce                	mv	a3,s3
+ 566:	86ce                	mv	a3,s3
   i = 0;
- 55e:	4701                	li	a4,0
+ 568:	4701                	li	a4,0
   do {
     buf[i++] = digits[x % base];
- 560:	00000817          	auipc	a6,0x0
- 564:	56080813          	addi	a6,a6,1376 # ac0 <digits>
- 568:	88ba                	mv	a7,a4
- 56a:	0017051b          	addiw	a0,a4,1
- 56e:	872a                	mv	a4,a0
- 570:	02c5f7b3          	remu	a5,a1,a2
- 574:	97c2                	add	a5,a5,a6
- 576:	0007c783          	lbu	a5,0(a5)
- 57a:	00f68023          	sb	a5,0(a3)
+ 56a:	00000817          	auipc	a6,0x0
+ 56e:	56680813          	addi	a6,a6,1382 # ad0 <digits>
+ 572:	88ba                	mv	a7,a4
+ 574:	0017051b          	addiw	a0,a4,1
+ 578:	872a                	mv	a4,a0
+ 57a:	02c5f7b3          	remu	a5,a1,a2
+ 57e:	97c2                	add	a5,a5,a6
+ 580:	0007c783          	lbu	a5,0(a5)
+ 584:	00f68023          	sb	a5,0(a3)
   } while ((x /= base) != 0);
- 57e:	87ae                	mv	a5,a1
- 580:	02c5d5b3          	divu	a1,a1,a2
- 584:	0685                	addi	a3,a3,1
- 586:	fec7f1e3          	bgeu	a5,a2,568 <printint+0x2a>
+ 588:	87ae                	mv	a5,a1
+ 58a:	02c5d5b3          	divu	a1,a1,a2
+ 58e:	0685                	addi	a3,a3,1
+ 590:	fec7f1e3          	bgeu	a5,a2,572 <printint+0x2a>
   if (neg)
- 58a:	00030c63          	beqz	t1,5a2 <printint+0x64>
+ 594:	00030c63          	beqz	t1,5ac <printint+0x64>
     buf[i++] = '-';
- 58e:	fd050793          	addi	a5,a0,-48
- 592:	00878533          	add	a0,a5,s0
- 596:	02d00793          	li	a5,45
- 59a:	fef50423          	sb	a5,-24(a0)
- 59e:	0028871b          	addiw	a4,a7,2
+ 598:	fd050793          	addi	a5,a0,-48
+ 59c:	00878533          	add	a0,a5,s0
+ 5a0:	02d00793          	li	a5,45
+ 5a4:	fef50423          	sb	a5,-24(a0)
+ 5a8:	0028871b          	addiw	a4,a7,2
 
   while (--i >= 0)
- 5a2:	02e05563          	blez	a4,5cc <printint+0x8e>
- 5a6:	fc26                	sd	s1,56(sp)
- 5a8:	377d                	addiw	a4,a4,-1
- 5aa:	00e984b3          	add	s1,s3,a4
- 5ae:	19fd                	addi	s3,s3,-1
- 5b0:	99ba                	add	s3,s3,a4
- 5b2:	1702                	slli	a4,a4,0x20
- 5b4:	9301                	srli	a4,a4,0x20
- 5b6:	40e989b3          	sub	s3,s3,a4
+ 5ac:	02e05563          	blez	a4,5d6 <printint+0x8e>
+ 5b0:	fc26                	sd	s1,56(sp)
+ 5b2:	377d                	addiw	a4,a4,-1
+ 5b4:	00e984b3          	add	s1,s3,a4
+ 5b8:	19fd                	addi	s3,s3,-1
+ 5ba:	99ba                	add	s3,s3,a4
+ 5bc:	1702                	slli	a4,a4,0x20
+ 5be:	9301                	srli	a4,a4,0x20
+ 5c0:	40e989b3          	sub	s3,s3,a4
     putc(fd, buf[i]);
- 5ba:	0004c583          	lbu	a1,0(s1)
- 5be:	854a                	mv	a0,s2
- 5c0:	f61ff0ef          	jal	520 <putc>
+ 5c4:	0004c583          	lbu	a1,0(s1)
+ 5c8:	854a                	mv	a0,s2
+ 5ca:	f61ff0ef          	jal	52a <putc>
   while (--i >= 0)
- 5c4:	14fd                	addi	s1,s1,-1
- 5c6:	ff349ae3          	bne	s1,s3,5ba <printint+0x7c>
- 5ca:	74e2                	ld	s1,56(sp)
+ 5ce:	14fd                	addi	s1,s1,-1
+ 5d0:	ff349ae3          	bne	s1,s3,5c4 <printint+0x7c>
+ 5d4:	74e2                	ld	s1,56(sp)
 }
- 5cc:	60a6                	ld	ra,72(sp)
- 5ce:	6406                	ld	s0,64(sp)
- 5d0:	7942                	ld	s2,48(sp)
- 5d2:	79a2                	ld	s3,40(sp)
- 5d4:	6161                	addi	sp,sp,80
- 5d6:	8082                	ret
+ 5d6:	60a6                	ld	ra,72(sp)
+ 5d8:	6406                	ld	s0,64(sp)
+ 5da:	7942                	ld	s2,48(sp)
+ 5dc:	79a2                	ld	s3,40(sp)
+ 5de:	6161                	addi	sp,sp,80
+ 5e0:	8082                	ret
   neg = 0;
- 5d8:	4301                	li	t1,0
- 5da:	bfbd                	j	558 <printint+0x1a>
+ 5e2:	4301                	li	t1,0
+ 5e4:	bfbd                	j	562 <printint+0x1a>
 
-00000000000005dc <vprintf>:
+00000000000005e6 <vprintf>:
 }
 
 // Print to the given fd. Only understands %d, %x, %p, %c, %s.
 void
 vprintf(int fd, const char *fmt, va_list ap)
 {
- 5dc:	711d                	addi	sp,sp,-96
- 5de:	ec86                	sd	ra,88(sp)
- 5e0:	e8a2                	sd	s0,80(sp)
- 5e2:	e4a6                	sd	s1,72(sp)
- 5e4:	1080                	addi	s0,sp,96
+ 5e6:	711d                	addi	sp,sp,-96
+ 5e8:	ec86                	sd	ra,88(sp)
+ 5ea:	e8a2                	sd	s0,80(sp)
+ 5ec:	e4a6                	sd	s1,72(sp)
+ 5ee:	1080                	addi	s0,sp,96
   char *s;
   int c0, c1, c2, i, state;
 
   state = 0;
   for (i = 0; fmt[i]; i++) {
- 5e6:	0005c483          	lbu	s1,0(a1)
- 5ea:	22048363          	beqz	s1,810 <vprintf+0x234>
- 5ee:	e0ca                	sd	s2,64(sp)
- 5f0:	fc4e                	sd	s3,56(sp)
- 5f2:	f852                	sd	s4,48(sp)
- 5f4:	f456                	sd	s5,40(sp)
- 5f6:	f05a                	sd	s6,32(sp)
- 5f8:	ec5e                	sd	s7,24(sp)
- 5fa:	e862                	sd	s8,16(sp)
- 5fc:	8b2a                	mv	s6,a0
- 5fe:	8a2e                	mv	s4,a1
- 600:	8bb2                	mv	s7,a2
+ 5f0:	0005c483          	lbu	s1,0(a1)
+ 5f4:	22048363          	beqz	s1,81a <vprintf+0x234>
+ 5f8:	e0ca                	sd	s2,64(sp)
+ 5fa:	fc4e                	sd	s3,56(sp)
+ 5fc:	f852                	sd	s4,48(sp)
+ 5fe:	f456                	sd	s5,40(sp)
+ 600:	f05a                	sd	s6,32(sp)
+ 602:	ec5e                	sd	s7,24(sp)
+ 604:	e862                	sd	s8,16(sp)
+ 606:	8b2a                	mv	s6,a0
+ 608:	8a2e                	mv	s4,a1
+ 60a:	8bb2                	mv	s7,a2
   state = 0;
- 602:	4981                	li	s3,0
+ 60c:	4981                	li	s3,0
   for (i = 0; fmt[i]; i++) {
- 604:	4901                	li	s2,0
- 606:	4701                	li	a4,0
+ 60e:	4901                	li	s2,0
+ 610:	4701                	li	a4,0
       if (c0 == '%') {
         state = '%';
       } else {
         putc(fd, c0);
       }
     } else if (state == '%') {
- 608:	02500a93          	li	s5,37
+ 612:	02500a93          	li	s5,37
       c1 = c2 = 0;
       if (c0)
         c1 = fmt[i + 1] & 0xff;
       if (c1)
         c2 = fmt[i + 2] & 0xff;
       if (c0 == 'd') {
- 60c:	06400c13          	li	s8,100
- 610:	a00d                	j	632 <vprintf+0x56>
+ 616:	06400c13          	li	s8,100
+ 61a:	a00d                	j	63c <vprintf+0x56>
         putc(fd, c0);
- 612:	85a6                	mv	a1,s1
- 614:	855a                	mv	a0,s6
- 616:	f0bff0ef          	jal	520 <putc>
- 61a:	a019                	j	620 <vprintf+0x44>
+ 61c:	85a6                	mv	a1,s1
+ 61e:	855a                	mv	a0,s6
+ 620:	f0bff0ef          	jal	52a <putc>
+ 624:	a019                	j	62a <vprintf+0x44>
     } else if (state == '%') {
- 61c:	03598363          	beq	s3,s5,642 <vprintf+0x66>
+ 626:	03598363          	beq	s3,s5,64c <vprintf+0x66>
   for (i = 0; fmt[i]; i++) {
- 620:	0019079b          	addiw	a5,s2,1
- 624:	893e                	mv	s2,a5
- 626:	873e                	mv	a4,a5
- 628:	97d2                	add	a5,a5,s4
- 62a:	0007c483          	lbu	s1,0(a5)
- 62e:	1c048a63          	beqz	s1,802 <vprintf+0x226>
+ 62a:	0019079b          	addiw	a5,s2,1
+ 62e:	893e                	mv	s2,a5
+ 630:	873e                	mv	a4,a5
+ 632:	97d2                	add	a5,a5,s4
+ 634:	0007c483          	lbu	s1,0(a5)
+ 638:	1c048a63          	beqz	s1,80c <vprintf+0x226>
     c0 = fmt[i] & 0xff;
- 632:	0004879b          	sext.w	a5,s1
+ 63c:	0004879b          	sext.w	a5,s1
     if (state == 0) {
- 636:	fe0993e3          	bnez	s3,61c <vprintf+0x40>
+ 640:	fe0993e3          	bnez	s3,626 <vprintf+0x40>
       if (c0 == '%') {
- 63a:	fd579ce3          	bne	a5,s5,612 <vprintf+0x36>
+ 644:	fd579ce3          	bne	a5,s5,61c <vprintf+0x36>
         state = '%';
- 63e:	89be                	mv	s3,a5
- 640:	b7c5                	j	620 <vprintf+0x44>
+ 648:	89be                	mv	s3,a5
+ 64a:	b7c5                	j	62a <vprintf+0x44>
         c1 = fmt[i + 1] & 0xff;
- 642:	00ea06b3          	add	a3,s4,a4
- 646:	0016c603          	lbu	a2,1(a3)
+ 64c:	00ea06b3          	add	a3,s4,a4
+ 650:	0016c603          	lbu	a2,1(a3)
       if (c1)
- 64a:	1c060863          	beqz	a2,81a <vprintf+0x23e>
+ 654:	1c060863          	beqz	a2,824 <vprintf+0x23e>
       if (c0 == 'd') {
- 64e:	03878763          	beq	a5,s8,67c <vprintf+0xa0>
+ 658:	03878763          	beq	a5,s8,686 <vprintf+0xa0>
         printint(fd, va_arg(ap, int), 10, 1);
       } else if (c0 == 'l' && c1 == 'd') {
- 652:	f9478693          	addi	a3,a5,-108
- 656:	0016b693          	seqz	a3,a3
- 65a:	f9c60593          	addi	a1,a2,-100
- 65e:	e99d                	bnez	a1,694 <vprintf+0xb8>
- 660:	ca95                	beqz	a3,694 <vprintf+0xb8>
+ 65c:	f9478693          	addi	a3,a5,-108
+ 660:	0016b693          	seqz	a3,a3
+ 664:	f9c60593          	addi	a1,a2,-100
+ 668:	e99d                	bnez	a1,69e <vprintf+0xb8>
+ 66a:	ca95                	beqz	a3,69e <vprintf+0xb8>
         printint(fd, va_arg(ap, uint64), 10, 1);
- 662:	008b8493          	addi	s1,s7,8
- 666:	4685                	li	a3,1
- 668:	4629                	li	a2,10
- 66a:	000bb583          	ld	a1,0(s7)
- 66e:	855a                	mv	a0,s6
- 670:	ecfff0ef          	jal	53e <printint>
+ 66c:	008b8493          	addi	s1,s7,8
+ 670:	4685                	li	a3,1
+ 672:	4629                	li	a2,10
+ 674:	000bb583          	ld	a1,0(s7)
+ 678:	855a                	mv	a0,s6
+ 67a:	ecfff0ef          	jal	548 <printint>
         i += 1;
- 674:	2905                	addiw	s2,s2,1
+ 67e:	2905                	addiw	s2,s2,1
         printint(fd, va_arg(ap, uint64), 10, 1);
- 676:	8ba6                	mv	s7,s1
+ 680:	8ba6                	mv	s7,s1
         // Unknown % sequence.  Print it to draw attention.
         putc(fd, '%');
         putc(fd, c0);
       }
 
       state = 0;
- 678:	4981                	li	s3,0
- 67a:	b75d                	j	620 <vprintf+0x44>
+ 682:	4981                	li	s3,0
+ 684:	b75d                	j	62a <vprintf+0x44>
         printint(fd, va_arg(ap, int), 10, 1);
- 67c:	008b8493          	addi	s1,s7,8
- 680:	4685                	li	a3,1
- 682:	4629                	li	a2,10
- 684:	000ba583          	lw	a1,0(s7)
- 688:	855a                	mv	a0,s6
- 68a:	eb5ff0ef          	jal	53e <printint>
- 68e:	8ba6                	mv	s7,s1
+ 686:	008b8493          	addi	s1,s7,8
+ 68a:	4685                	li	a3,1
+ 68c:	4629                	li	a2,10
+ 68e:	000ba583          	lw	a1,0(s7)
+ 692:	855a                	mv	a0,s6
+ 694:	eb5ff0ef          	jal	548 <printint>
+ 698:	8ba6                	mv	s7,s1
       state = 0;
- 690:	4981                	li	s3,0
- 692:	b779                	j	620 <vprintf+0x44>
+ 69a:	4981                	li	s3,0
+ 69c:	b779                	j	62a <vprintf+0x44>
         c2 = fmt[i + 2] & 0xff;
- 694:	9752                	add	a4,a4,s4
- 696:	00274583          	lbu	a1,2(a4)
+ 69e:	9752                	add	a4,a4,s4
+ 6a0:	00274583          	lbu	a1,2(a4)
       } else if (c0 == 'l' && c1 == 'l' && c2 == 'd') {
- 69a:	f9460713          	addi	a4,a2,-108
- 69e:	00173713          	seqz	a4,a4
- 6a2:	8f75                	and	a4,a4,a3
- 6a4:	f9c58513          	addi	a0,a1,-100
- 6a8:	18051363          	bnez	a0,82e <vprintf+0x252>
- 6ac:	18070163          	beqz	a4,82e <vprintf+0x252>
+ 6a4:	f9460713          	addi	a4,a2,-108
+ 6a8:	00173713          	seqz	a4,a4
+ 6ac:	8f75                	and	a4,a4,a3
+ 6ae:	f9c58513          	addi	a0,a1,-100
+ 6b2:	18051363          	bnez	a0,838 <vprintf+0x252>
+ 6b6:	18070163          	beqz	a4,838 <vprintf+0x252>
         printint(fd, va_arg(ap, uint64), 10, 1);
- 6b0:	008b8493          	addi	s1,s7,8
- 6b4:	4685                	li	a3,1
- 6b6:	4629                	li	a2,10
- 6b8:	000bb583          	ld	a1,0(s7)
- 6bc:	855a                	mv	a0,s6
- 6be:	e81ff0ef          	jal	53e <printint>
+ 6ba:	008b8493          	addi	s1,s7,8
+ 6be:	4685                	li	a3,1
+ 6c0:	4629                	li	a2,10
+ 6c2:	000bb583          	ld	a1,0(s7)
+ 6c6:	855a                	mv	a0,s6
+ 6c8:	e81ff0ef          	jal	548 <printint>
         i += 2;
- 6c2:	2909                	addiw	s2,s2,2
+ 6cc:	2909                	addiw	s2,s2,2
         printint(fd, va_arg(ap, uint64), 10, 1);
- 6c4:	8ba6                	mv	s7,s1
+ 6ce:	8ba6                	mv	s7,s1
       state = 0;
- 6c6:	4981                	li	s3,0
+ 6d0:	4981                	li	s3,0
         i += 2;
- 6c8:	bfa1                	j	620 <vprintf+0x44>
+ 6d2:	bfa1                	j	62a <vprintf+0x44>
         printint(fd, va_arg(ap, uint32), 10, 0);
- 6ca:	008b8493          	addi	s1,s7,8
- 6ce:	4681                	li	a3,0
- 6d0:	4629                	li	a2,10
- 6d2:	000be583          	lwu	a1,0(s7)
- 6d6:	855a                	mv	a0,s6
- 6d8:	e67ff0ef          	jal	53e <printint>
- 6dc:	8ba6                	mv	s7,s1
+ 6d4:	008b8493          	addi	s1,s7,8
+ 6d8:	4681                	li	a3,0
+ 6da:	4629                	li	a2,10
+ 6dc:	000be583          	lwu	a1,0(s7)
+ 6e0:	855a                	mv	a0,s6
+ 6e2:	e67ff0ef          	jal	548 <printint>
+ 6e6:	8ba6                	mv	s7,s1
       state = 0;
- 6de:	4981                	li	s3,0
- 6e0:	b781                	j	620 <vprintf+0x44>
+ 6e8:	4981                	li	s3,0
+ 6ea:	b781                	j	62a <vprintf+0x44>
         printint(fd, va_arg(ap, uint64), 10, 0);
- 6e2:	008b8493          	addi	s1,s7,8
- 6e6:	4681                	li	a3,0
- 6e8:	4629                	li	a2,10
- 6ea:	000bb583          	ld	a1,0(s7)
- 6ee:	855a                	mv	a0,s6
- 6f0:	e4fff0ef          	jal	53e <printint>
+ 6ec:	008b8493          	addi	s1,s7,8
+ 6f0:	4681                	li	a3,0
+ 6f2:	4629                	li	a2,10
+ 6f4:	000bb583          	ld	a1,0(s7)
+ 6f8:	855a                	mv	a0,s6
+ 6fa:	e4fff0ef          	jal	548 <printint>
         i += 1;
- 6f4:	2905                	addiw	s2,s2,1
+ 6fe:	2905                	addiw	s2,s2,1
         printint(fd, va_arg(ap, uint64), 10, 0);
- 6f6:	8ba6                	mv	s7,s1
+ 700:	8ba6                	mv	s7,s1
       state = 0;
- 6f8:	4981                	li	s3,0
- 6fa:	b71d                	j	620 <vprintf+0x44>
+ 702:	4981                	li	s3,0
+ 704:	b71d                	j	62a <vprintf+0x44>
         printint(fd, va_arg(ap, uint64), 10, 0);
- 6fc:	008b8493          	addi	s1,s7,8
- 700:	4681                	li	a3,0
- 702:	4629                	li	a2,10
- 704:	000bb583          	ld	a1,0(s7)
- 708:	855a                	mv	a0,s6
- 70a:	e35ff0ef          	jal	53e <printint>
+ 706:	008b8493          	addi	s1,s7,8
+ 70a:	4681                	li	a3,0
+ 70c:	4629                	li	a2,10
+ 70e:	000bb583          	ld	a1,0(s7)
+ 712:	855a                	mv	a0,s6
+ 714:	e35ff0ef          	jal	548 <printint>
         i += 2;
- 70e:	2909                	addiw	s2,s2,2
+ 718:	2909                	addiw	s2,s2,2
         printint(fd, va_arg(ap, uint64), 10, 0);
- 710:	8ba6                	mv	s7,s1
+ 71a:	8ba6                	mv	s7,s1
       state = 0;
- 712:	4981                	li	s3,0
+ 71c:	4981                	li	s3,0
         i += 2;
- 714:	b731                	j	620 <vprintf+0x44>
+ 71e:	b731                	j	62a <vprintf+0x44>
         printint(fd, va_arg(ap, uint32), 16, 0);
- 716:	008b8493          	addi	s1,s7,8
- 71a:	4681                	li	a3,0
- 71c:	4641                	li	a2,16
- 71e:	000be583          	lwu	a1,0(s7)
- 722:	855a                	mv	a0,s6
- 724:	e1bff0ef          	jal	53e <printint>
- 728:	8ba6                	mv	s7,s1
+ 720:	008b8493          	addi	s1,s7,8
+ 724:	4681                	li	a3,0
+ 726:	4641                	li	a2,16
+ 728:	000be583          	lwu	a1,0(s7)
+ 72c:	855a                	mv	a0,s6
+ 72e:	e1bff0ef          	jal	548 <printint>
+ 732:	8ba6                	mv	s7,s1
       state = 0;
- 72a:	4981                	li	s3,0
- 72c:	bdd5                	j	620 <vprintf+0x44>
+ 734:	4981                	li	s3,0
+ 736:	bdd5                	j	62a <vprintf+0x44>
         printint(fd, va_arg(ap, uint64), 16, 0);
- 72e:	008b8493          	addi	s1,s7,8
- 732:	4681                	li	a3,0
- 734:	4641                	li	a2,16
- 736:	000bb583          	ld	a1,0(s7)
- 73a:	855a                	mv	a0,s6
- 73c:	e03ff0ef          	jal	53e <printint>
+ 738:	008b8493          	addi	s1,s7,8
+ 73c:	4681                	li	a3,0
+ 73e:	4641                	li	a2,16
+ 740:	000bb583          	ld	a1,0(s7)
+ 744:	855a                	mv	a0,s6
+ 746:	e03ff0ef          	jal	548 <printint>
         i += 1;
- 740:	2905                	addiw	s2,s2,1
+ 74a:	2905                	addiw	s2,s2,1
         printint(fd, va_arg(ap, uint64), 16, 0);
- 742:	8ba6                	mv	s7,s1
+ 74c:	8ba6                	mv	s7,s1
       state = 0;
- 744:	4981                	li	s3,0
- 746:	bde9                	j	620 <vprintf+0x44>
+ 74e:	4981                	li	s3,0
+ 750:	bde9                	j	62a <vprintf+0x44>
         printint(fd, va_arg(ap, uint64), 16, 0);
- 748:	008b8493          	addi	s1,s7,8
- 74c:	4681                	li	a3,0
- 74e:	4641                	li	a2,16
- 750:	000bb583          	ld	a1,0(s7)
- 754:	855a                	mv	a0,s6
- 756:	de9ff0ef          	jal	53e <printint>
+ 752:	008b8493          	addi	s1,s7,8
+ 756:	4681                	li	a3,0
+ 758:	4641                	li	a2,16
+ 75a:	000bb583          	ld	a1,0(s7)
+ 75e:	855a                	mv	a0,s6
+ 760:	de9ff0ef          	jal	548 <printint>
         i += 2;
- 75a:	2909                	addiw	s2,s2,2
+ 764:	2909                	addiw	s2,s2,2
         printint(fd, va_arg(ap, uint64), 16, 0);
- 75c:	8ba6                	mv	s7,s1
+ 766:	8ba6                	mv	s7,s1
       state = 0;
- 75e:	4981                	li	s3,0
+ 768:	4981                	li	s3,0
         i += 2;
- 760:	b5c1                	j	620 <vprintf+0x44>
- 762:	e466                	sd	s9,8(sp)
+ 76a:	b5c1                	j	62a <vprintf+0x44>
+ 76c:	e466                	sd	s9,8(sp)
         printptr(fd, va_arg(ap, uint64));
- 764:	008b8793          	addi	a5,s7,8
- 768:	8cbe                	mv	s9,a5
- 76a:	000bb983          	ld	s3,0(s7)
+ 76e:	008b8793          	addi	a5,s7,8
+ 772:	8cbe                	mv	s9,a5
+ 774:	000bb983          	ld	s3,0(s7)
   putc(fd, '0');
- 76e:	03000593          	li	a1,48
- 772:	855a                	mv	a0,s6
- 774:	dadff0ef          	jal	520 <putc>
-  putc(fd, 'x');
- 778:	07800593          	li	a1,120
+ 778:	03000593          	li	a1,48
  77c:	855a                	mv	a0,s6
- 77e:	da3ff0ef          	jal	520 <putc>
- 782:	44c1                	li	s1,16
+ 77e:	dadff0ef          	jal	52a <putc>
+  putc(fd, 'x');
+ 782:	07800593          	li	a1,120
+ 786:	855a                	mv	a0,s6
+ 788:	da3ff0ef          	jal	52a <putc>
+ 78c:	44c1                	li	s1,16
     putc(fd, digits[x >> (sizeof(uint64) * 8 - 4)]);
- 784:	00000b97          	auipc	s7,0x0
- 788:	33cb8b93          	addi	s7,s7,828 # ac0 <digits>
- 78c:	03c9d793          	srli	a5,s3,0x3c
- 790:	97de                	add	a5,a5,s7
- 792:	0007c583          	lbu	a1,0(a5)
- 796:	855a                	mv	a0,s6
- 798:	d89ff0ef          	jal	520 <putc>
+ 78e:	00000b97          	auipc	s7,0x0
+ 792:	342b8b93          	addi	s7,s7,834 # ad0 <digits>
+ 796:	03c9d793          	srli	a5,s3,0x3c
+ 79a:	97de                	add	a5,a5,s7
+ 79c:	0007c583          	lbu	a1,0(a5)
+ 7a0:	855a                	mv	a0,s6
+ 7a2:	d89ff0ef          	jal	52a <putc>
   for (i = 0; i < (sizeof(uint64) * 2); i++, x <<= 4)
- 79c:	0992                	slli	s3,s3,0x4
- 79e:	34fd                	addiw	s1,s1,-1
- 7a0:	f4f5                	bnez	s1,78c <vprintf+0x1b0>
+ 7a6:	0992                	slli	s3,s3,0x4
+ 7a8:	34fd                	addiw	s1,s1,-1
+ 7aa:	f4f5                	bnez	s1,796 <vprintf+0x1b0>
         printptr(fd, va_arg(ap, uint64));
- 7a2:	8be6                	mv	s7,s9
+ 7ac:	8be6                	mv	s7,s9
       state = 0;
- 7a4:	4981                	li	s3,0
- 7a6:	6ca2                	ld	s9,8(sp)
- 7a8:	bda5                	j	620 <vprintf+0x44>
+ 7ae:	4981                	li	s3,0
+ 7b0:	6ca2                	ld	s9,8(sp)
+ 7b2:	bda5                	j	62a <vprintf+0x44>
         putc(fd, va_arg(ap, uint32));
- 7aa:	008b8493          	addi	s1,s7,8
- 7ae:	000bc583          	lbu	a1,0(s7)
- 7b2:	855a                	mv	a0,s6
- 7b4:	d6dff0ef          	jal	520 <putc>
- 7b8:	8ba6                	mv	s7,s1
+ 7b4:	008b8493          	addi	s1,s7,8
+ 7b8:	000bc583          	lbu	a1,0(s7)
+ 7bc:	855a                	mv	a0,s6
+ 7be:	d6dff0ef          	jal	52a <putc>
+ 7c2:	8ba6                	mv	s7,s1
       state = 0;
- 7ba:	4981                	li	s3,0
- 7bc:	b595                	j	620 <vprintf+0x44>
+ 7c4:	4981                	li	s3,0
+ 7c6:	b595                	j	62a <vprintf+0x44>
         if ((s = va_arg(ap, char *)) == 0)
- 7be:	008b8993          	addi	s3,s7,8
- 7c2:	000bb483          	ld	s1,0(s7)
- 7c6:	cc91                	beqz	s1,7e2 <vprintf+0x206>
+ 7c8:	008b8993          	addi	s3,s7,8
+ 7cc:	000bb483          	ld	s1,0(s7)
+ 7d0:	cc91                	beqz	s1,7ec <vprintf+0x206>
         for (; *s; s++)
- 7c8:	0004c583          	lbu	a1,0(s1)
- 7cc:	c985                	beqz	a1,7fc <vprintf+0x220>
+ 7d2:	0004c583          	lbu	a1,0(s1)
+ 7d6:	c985                	beqz	a1,806 <vprintf+0x220>
           putc(fd, *s);
- 7ce:	855a                	mv	a0,s6
- 7d0:	d51ff0ef          	jal	520 <putc>
+ 7d8:	855a                	mv	a0,s6
+ 7da:	d51ff0ef          	jal	52a <putc>
         for (; *s; s++)
- 7d4:	0485                	addi	s1,s1,1
- 7d6:	0004c583          	lbu	a1,0(s1)
- 7da:	f9f5                	bnez	a1,7ce <vprintf+0x1f2>
+ 7de:	0485                	addi	s1,s1,1
+ 7e0:	0004c583          	lbu	a1,0(s1)
+ 7e4:	f9f5                	bnez	a1,7d8 <vprintf+0x1f2>
         if ((s = va_arg(ap, char *)) == 0)
- 7dc:	8bce                	mv	s7,s3
+ 7e6:	8bce                	mv	s7,s3
       state = 0;
- 7de:	4981                	li	s3,0
- 7e0:	b581                	j	620 <vprintf+0x44>
+ 7e8:	4981                	li	s3,0
+ 7ea:	b581                	j	62a <vprintf+0x44>
           s = "(null)";
- 7e2:	00000497          	auipc	s1,0x0
- 7e6:	2d648493          	addi	s1,s1,726 # ab8 <malloc+0x13a>
+ 7ec:	00000497          	auipc	s1,0x0
+ 7f0:	2dc48493          	addi	s1,s1,732 # ac8 <malloc+0x140>
         for (; *s; s++)
- 7ea:	02800593          	li	a1,40
- 7ee:	b7c5                	j	7ce <vprintf+0x1f2>
+ 7f4:	02800593          	li	a1,40
+ 7f8:	b7c5                	j	7d8 <vprintf+0x1f2>
         putc(fd, '%');
- 7f0:	85be                	mv	a1,a5
- 7f2:	855a                	mv	a0,s6
- 7f4:	d2dff0ef          	jal	520 <putc>
+ 7fa:	85be                	mv	a1,a5
+ 7fc:	855a                	mv	a0,s6
+ 7fe:	d2dff0ef          	jal	52a <putc>
       state = 0;
- 7f8:	4981                	li	s3,0
- 7fa:	b51d                	j	620 <vprintf+0x44>
+ 802:	4981                	li	s3,0
+ 804:	b51d                	j	62a <vprintf+0x44>
         if ((s = va_arg(ap, char *)) == 0)
- 7fc:	8bce                	mv	s7,s3
+ 806:	8bce                	mv	s7,s3
       state = 0;
- 7fe:	4981                	li	s3,0
- 800:	b505                	j	620 <vprintf+0x44>
- 802:	6906                	ld	s2,64(sp)
- 804:	79e2                	ld	s3,56(sp)
- 806:	7a42                	ld	s4,48(sp)
- 808:	7aa2                	ld	s5,40(sp)
- 80a:	7b02                	ld	s6,32(sp)
- 80c:	6be2                	ld	s7,24(sp)
- 80e:	6c42                	ld	s8,16(sp)
+ 808:	4981                	li	s3,0
+ 80a:	b505                	j	62a <vprintf+0x44>
+ 80c:	6906                	ld	s2,64(sp)
+ 80e:	79e2                	ld	s3,56(sp)
+ 810:	7a42                	ld	s4,48(sp)
+ 812:	7aa2                	ld	s5,40(sp)
+ 814:	7b02                	ld	s6,32(sp)
+ 816:	6be2                	ld	s7,24(sp)
+ 818:	6c42                	ld	s8,16(sp)
     }
   }
 }
- 810:	60e6                	ld	ra,88(sp)
- 812:	6446                	ld	s0,80(sp)
- 814:	64a6                	ld	s1,72(sp)
- 816:	6125                	addi	sp,sp,96
- 818:	8082                	ret
+ 81a:	60e6                	ld	ra,88(sp)
+ 81c:	6446                	ld	s0,80(sp)
+ 81e:	64a6                	ld	s1,72(sp)
+ 820:	6125                	addi	sp,sp,96
+ 822:	8082                	ret
       if (c0 == 'd') {
- 81a:	06400713          	li	a4,100
- 81e:	e4e78fe3          	beq	a5,a4,67c <vprintf+0xa0>
+ 824:	06400713          	li	a4,100
+ 828:	e4e78fe3          	beq	a5,a4,686 <vprintf+0xa0>
       } else if (c0 == 'l' && c1 == 'd') {
- 822:	f9478693          	addi	a3,a5,-108
- 826:	0016b693          	seqz	a3,a3
+ 82c:	f9478693          	addi	a3,a5,-108
+ 830:	0016b693          	seqz	a3,a3
       c1 = c2 = 0;
- 82a:	85b2                	mv	a1,a2
+ 834:	85b2                	mv	a1,a2
       } else if (c0 == 'l' && c1 == 'l' && c2 == 'd') {
- 82c:	4701                	li	a4,0
+ 836:	4701                	li	a4,0
       } else if (c0 == 'u') {
- 82e:	07500513          	li	a0,117
- 832:	e8a78ce3          	beq	a5,a0,6ca <vprintf+0xee>
+ 838:	07500513          	li	a0,117
+ 83c:	e8a78ce3          	beq	a5,a0,6d4 <vprintf+0xee>
       } else if (c0 == 'l' && c1 == 'u') {
- 836:	f8b60513          	addi	a0,a2,-117
- 83a:	e119                	bnez	a0,840 <vprintf+0x264>
- 83c:	ea0693e3          	bnez	a3,6e2 <vprintf+0x106>
+ 840:	f8b60513          	addi	a0,a2,-117
+ 844:	e119                	bnez	a0,84a <vprintf+0x264>
+ 846:	ea0693e3          	bnez	a3,6ec <vprintf+0x106>
       } else if (c0 == 'l' && c1 == 'l' && c2 == 'u') {
- 840:	f8b58513          	addi	a0,a1,-117
- 844:	e119                	bnez	a0,84a <vprintf+0x26e>
- 846:	ea071be3          	bnez	a4,6fc <vprintf+0x120>
+ 84a:	f8b58513          	addi	a0,a1,-117
+ 84e:	e119                	bnez	a0,854 <vprintf+0x26e>
+ 850:	ea071be3          	bnez	a4,706 <vprintf+0x120>
       } else if (c0 == 'x') {
- 84a:	07800513          	li	a0,120
- 84e:	eca784e3          	beq	a5,a0,716 <vprintf+0x13a>
+ 854:	07800513          	li	a0,120
+ 858:	eca784e3          	beq	a5,a0,720 <vprintf+0x13a>
       } else if (c0 == 'l' && c1 == 'x') {
- 852:	f8860613          	addi	a2,a2,-120
- 856:	e219                	bnez	a2,85c <vprintf+0x280>
- 858:	ec069be3          	bnez	a3,72e <vprintf+0x152>
+ 85c:	f8860613          	addi	a2,a2,-120
+ 860:	e219                	bnez	a2,866 <vprintf+0x280>
+ 862:	ec069be3          	bnez	a3,738 <vprintf+0x152>
       } else if (c0 == 'l' && c1 == 'l' && c2 == 'x') {
- 85c:	f8858593          	addi	a1,a1,-120
- 860:	e199                	bnez	a1,866 <vprintf+0x28a>
- 862:	ee0713e3          	bnez	a4,748 <vprintf+0x16c>
+ 866:	f8858593          	addi	a1,a1,-120
+ 86a:	e199                	bnez	a1,870 <vprintf+0x28a>
+ 86c:	ee0713e3          	bnez	a4,752 <vprintf+0x16c>
       } else if (c0 == 'p') {
- 866:	07000713          	li	a4,112
- 86a:	eee78ce3          	beq	a5,a4,762 <vprintf+0x186>
+ 870:	07000713          	li	a4,112
+ 874:	eee78ce3          	beq	a5,a4,76c <vprintf+0x186>
       } else if (c0 == 'c') {
- 86e:	06300713          	li	a4,99
- 872:	f2e78ce3          	beq	a5,a4,7aa <vprintf+0x1ce>
+ 878:	06300713          	li	a4,99
+ 87c:	f2e78ce3          	beq	a5,a4,7b4 <vprintf+0x1ce>
       } else if (c0 == 's') {
- 876:	07300713          	li	a4,115
- 87a:	f4e782e3          	beq	a5,a4,7be <vprintf+0x1e2>
+ 880:	07300713          	li	a4,115
+ 884:	f4e782e3          	beq	a5,a4,7c8 <vprintf+0x1e2>
       } else if (c0 == '%') {
- 87e:	02500713          	li	a4,37
- 882:	f6e787e3          	beq	a5,a4,7f0 <vprintf+0x214>
+ 888:	02500713          	li	a4,37
+ 88c:	f6e787e3          	beq	a5,a4,7fa <vprintf+0x214>
         putc(fd, '%');
- 886:	02500593          	li	a1,37
- 88a:	855a                	mv	a0,s6
- 88c:	c95ff0ef          	jal	520 <putc>
+ 890:	02500593          	li	a1,37
+ 894:	855a                	mv	a0,s6
+ 896:	c95ff0ef          	jal	52a <putc>
         putc(fd, c0);
- 890:	85a6                	mv	a1,s1
- 892:	855a                	mv	a0,s6
- 894:	c8dff0ef          	jal	520 <putc>
+ 89a:	85a6                	mv	a1,s1
+ 89c:	855a                	mv	a0,s6
+ 89e:	c8dff0ef          	jal	52a <putc>
       state = 0;
- 898:	4981                	li	s3,0
- 89a:	b359                	j	620 <vprintf+0x44>
+ 8a2:	4981                	li	s3,0
+ 8a4:	b359                	j	62a <vprintf+0x44>
 
-000000000000089c <fprintf>:
+00000000000008a6 <fprintf>:
 
 void
 fprintf(int fd, const char *fmt, ...)
 {
- 89c:	715d                	addi	sp,sp,-80
- 89e:	ec06                	sd	ra,24(sp)
- 8a0:	e822                	sd	s0,16(sp)
- 8a2:	1000                	addi	s0,sp,32
- 8a4:	e010                	sd	a2,0(s0)
- 8a6:	e414                	sd	a3,8(s0)
- 8a8:	e818                	sd	a4,16(s0)
- 8aa:	ec1c                	sd	a5,24(s0)
- 8ac:	03043023          	sd	a6,32(s0)
- 8b0:	03143423          	sd	a7,40(s0)
+ 8a6:	715d                	addi	sp,sp,-80
+ 8a8:	ec06                	sd	ra,24(sp)
+ 8aa:	e822                	sd	s0,16(sp)
+ 8ac:	1000                	addi	s0,sp,32
+ 8ae:	e010                	sd	a2,0(s0)
+ 8b0:	e414                	sd	a3,8(s0)
+ 8b2:	e818                	sd	a4,16(s0)
+ 8b4:	ec1c                	sd	a5,24(s0)
+ 8b6:	03043023          	sd	a6,32(s0)
+ 8ba:	03143423          	sd	a7,40(s0)
   va_list ap;
 
   va_start(ap, fmt);
- 8b4:	8622                	mv	a2,s0
- 8b6:	fe843423          	sd	s0,-24(s0)
+ 8be:	8622                	mv	a2,s0
+ 8c0:	fe843423          	sd	s0,-24(s0)
   vprintf(fd, fmt, ap);
- 8ba:	d23ff0ef          	jal	5dc <vprintf>
+ 8c4:	d23ff0ef          	jal	5e6 <vprintf>
 }
- 8be:	60e2                	ld	ra,24(sp)
- 8c0:	6442                	ld	s0,16(sp)
- 8c2:	6161                	addi	sp,sp,80
- 8c4:	8082                	ret
+ 8c8:	60e2                	ld	ra,24(sp)
+ 8ca:	6442                	ld	s0,16(sp)
+ 8cc:	6161                	addi	sp,sp,80
+ 8ce:	8082                	ret
 
-00000000000008c6 <printf>:
+00000000000008d0 <printf>:
 
 void
 printf(const char *fmt, ...)
 {
- 8c6:	711d                	addi	sp,sp,-96
- 8c8:	ec06                	sd	ra,24(sp)
- 8ca:	e822                	sd	s0,16(sp)
- 8cc:	1000                	addi	s0,sp,32
- 8ce:	e40c                	sd	a1,8(s0)
- 8d0:	e810                	sd	a2,16(s0)
- 8d2:	ec14                	sd	a3,24(s0)
- 8d4:	f018                	sd	a4,32(s0)
- 8d6:	f41c                	sd	a5,40(s0)
- 8d8:	03043823          	sd	a6,48(s0)
- 8dc:	03143c23          	sd	a7,56(s0)
+ 8d0:	711d                	addi	sp,sp,-96
+ 8d2:	ec06                	sd	ra,24(sp)
+ 8d4:	e822                	sd	s0,16(sp)
+ 8d6:	1000                	addi	s0,sp,32
+ 8d8:	e40c                	sd	a1,8(s0)
+ 8da:	e810                	sd	a2,16(s0)
+ 8dc:	ec14                	sd	a3,24(s0)
+ 8de:	f018                	sd	a4,32(s0)
+ 8e0:	f41c                	sd	a5,40(s0)
+ 8e2:	03043823          	sd	a6,48(s0)
+ 8e6:	03143c23          	sd	a7,56(s0)
   va_list ap;
 
   va_start(ap, fmt);
- 8e0:	00840613          	addi	a2,s0,8
- 8e4:	fec43423          	sd	a2,-24(s0)
+ 8ea:	00840613          	addi	a2,s0,8
+ 8ee:	fec43423          	sd	a2,-24(s0)
   vprintf(1, fmt, ap);
- 8e8:	85aa                	mv	a1,a0
- 8ea:	4505                	li	a0,1
- 8ec:	cf1ff0ef          	jal	5dc <vprintf>
+ 8f2:	85aa                	mv	a1,a0
+ 8f4:	4505                	li	a0,1
+ 8f6:	cf1ff0ef          	jal	5e6 <vprintf>
 }
- 8f0:	60e2                	ld	ra,24(sp)
- 8f2:	6442                	ld	s0,16(sp)
- 8f4:	6125                	addi	sp,sp,96
- 8f6:	8082                	ret
+ 8fa:	60e2                	ld	ra,24(sp)
+ 8fc:	6442                	ld	s0,16(sp)
+ 8fe:	6125                	addi	sp,sp,96
+ 900:	8082                	ret
 
-00000000000008f8 <free>:
+0000000000000902 <free>:
 static Header base;
 static Header *freep;
 
 void
 free(void *ap)
 {
- 8f8:	1141                	addi	sp,sp,-16
- 8fa:	e406                	sd	ra,8(sp)
- 8fc:	e022                	sd	s0,0(sp)
- 8fe:	0800                	addi	s0,sp,16
+ 902:	1141                	addi	sp,sp,-16
+ 904:	e406                	sd	ra,8(sp)
+ 906:	e022                	sd	s0,0(sp)
+ 908:	0800                	addi	s0,sp,16
   Header *bp, *p;
 
   bp = (Header *)ap - 1;
- 900:	ff050693          	addi	a3,a0,-16
+ 90a:	ff050693          	addi	a3,a0,-16
   for (p = freep; !(bp > p && bp < p->s.ptr); p = p->s.ptr)
- 904:	00000797          	auipc	a5,0x0
- 908:	6fc7b783          	ld	a5,1788(a5) # 1000 <freep>
- 90c:	a039                	j	91a <free+0x22>
+ 90e:	00000797          	auipc	a5,0x0
+ 912:	6f27b783          	ld	a5,1778(a5) # 1000 <freep>
+ 916:	a039                	j	924 <free+0x22>
     if (p >= p->s.ptr && (bp > p || bp < p->s.ptr))
- 90e:	6398                	ld	a4,0(a5)
- 910:	00e7e463          	bltu	a5,a4,918 <free+0x20>
- 914:	00e6ea63          	bltu	a3,a4,928 <free+0x30>
+ 918:	6398                	ld	a4,0(a5)
+ 91a:	00e7e463          	bltu	a5,a4,922 <free+0x20>
+ 91e:	00e6ea63          	bltu	a3,a4,932 <free+0x30>
 {
- 918:	87ba                	mv	a5,a4
+ 922:	87ba                	mv	a5,a4
   for (p = freep; !(bp > p && bp < p->s.ptr); p = p->s.ptr)
- 91a:	fed7fae3          	bgeu	a5,a3,90e <free+0x16>
- 91e:	6398                	ld	a4,0(a5)
- 920:	00e6e463          	bltu	a3,a4,928 <free+0x30>
+ 924:	fed7fae3          	bgeu	a5,a3,918 <free+0x16>
+ 928:	6398                	ld	a4,0(a5)
+ 92a:	00e6e463          	bltu	a3,a4,932 <free+0x30>
     if (p >= p->s.ptr && (bp > p || bp < p->s.ptr))
- 924:	fee7eae3          	bltu	a5,a4,918 <free+0x20>
+ 92e:	fee7eae3          	bltu	a5,a4,922 <free+0x20>
       break;
   if (bp + bp->s.size == p->s.ptr) {
- 928:	ff852583          	lw	a1,-8(a0)
- 92c:	6390                	ld	a2,0(a5)
- 92e:	02059813          	slli	a6,a1,0x20
- 932:	01c85713          	srli	a4,a6,0x1c
- 936:	9736                	add	a4,a4,a3
- 938:	02e60563          	beq	a2,a4,962 <free+0x6a>
+ 932:	ff852583          	lw	a1,-8(a0)
+ 936:	6390                	ld	a2,0(a5)
+ 938:	02059813          	slli	a6,a1,0x20
+ 93c:	01c85713          	srli	a4,a6,0x1c
+ 940:	9736                	add	a4,a4,a3
+ 942:	02e60563          	beq	a2,a4,96c <free+0x6a>
     bp->s.size += p->s.ptr->s.size;
     bp->s.ptr = p->s.ptr->s.ptr;
- 93c:	fec53823          	sd	a2,-16(a0)
+ 946:	fec53823          	sd	a2,-16(a0)
   } else
     bp->s.ptr = p->s.ptr;
   if (p + p->s.size == bp) {
- 940:	4790                	lw	a2,8(a5)
- 942:	02061593          	slli	a1,a2,0x20
- 946:	01c5d713          	srli	a4,a1,0x1c
- 94a:	973e                	add	a4,a4,a5
- 94c:	02e68263          	beq	a3,a4,970 <free+0x78>
+ 94a:	4790                	lw	a2,8(a5)
+ 94c:	02061593          	slli	a1,a2,0x20
+ 950:	01c5d713          	srli	a4,a1,0x1c
+ 954:	973e                	add	a4,a4,a5
+ 956:	02e68263          	beq	a3,a4,97a <free+0x78>
     p->s.size += bp->s.size;
     p->s.ptr = bp->s.ptr;
- 950:	e394                	sd	a3,0(a5)
+ 95a:	e394                	sd	a3,0(a5)
   } else
     p->s.ptr = bp;
   freep = p;
- 952:	00000717          	auipc	a4,0x0
- 956:	6af73723          	sd	a5,1710(a4) # 1000 <freep>
+ 95c:	00000717          	auipc	a4,0x0
+ 960:	6af73223          	sd	a5,1700(a4) # 1000 <freep>
 }
- 95a:	60a2                	ld	ra,8(sp)
- 95c:	6402                	ld	s0,0(sp)
- 95e:	0141                	addi	sp,sp,16
- 960:	8082                	ret
+ 964:	60a2                	ld	ra,8(sp)
+ 966:	6402                	ld	s0,0(sp)
+ 968:	0141                	addi	sp,sp,16
+ 96a:	8082                	ret
     bp->s.size += p->s.ptr->s.size;
- 962:	4618                	lw	a4,8(a2)
- 964:	9f2d                	addw	a4,a4,a1
- 966:	fee52c23          	sw	a4,-8(a0)
+ 96c:	4618                	lw	a4,8(a2)
+ 96e:	9f2d                	addw	a4,a4,a1
+ 970:	fee52c23          	sw	a4,-8(a0)
     bp->s.ptr = p->s.ptr->s.ptr;
- 96a:	6398                	ld	a4,0(a5)
- 96c:	6310                	ld	a2,0(a4)
- 96e:	b7f9                	j	93c <free+0x44>
+ 974:	6398                	ld	a4,0(a5)
+ 976:	6310                	ld	a2,0(a4)
+ 978:	b7f9                	j	946 <free+0x44>
     p->s.size += bp->s.size;
- 970:	ff852703          	lw	a4,-8(a0)
- 974:	9f31                	addw	a4,a4,a2
- 976:	c798                	sw	a4,8(a5)
+ 97a:	ff852703          	lw	a4,-8(a0)
+ 97e:	9f31                	addw	a4,a4,a2
+ 980:	c798                	sw	a4,8(a5)
     p->s.ptr = bp->s.ptr;
- 978:	ff053683          	ld	a3,-16(a0)
- 97c:	bfd1                	j	950 <free+0x58>
+ 982:	ff053683          	ld	a3,-16(a0)
+ 986:	bfd1                	j	95a <free+0x58>
 
-000000000000097e <malloc>:
+0000000000000988 <malloc>:
   return freep;
 }
 
 void *
 malloc(uint nbytes)
 {
- 97e:	7139                	addi	sp,sp,-64
- 980:	fc06                	sd	ra,56(sp)
- 982:	f822                	sd	s0,48(sp)
- 984:	f04a                	sd	s2,32(sp)
- 986:	ec4e                	sd	s3,24(sp)
- 988:	0080                	addi	s0,sp,64
+ 988:	7139                	addi	sp,sp,-64
+ 98a:	fc06                	sd	ra,56(sp)
+ 98c:	f822                	sd	s0,48(sp)
+ 98e:	f04a                	sd	s2,32(sp)
+ 990:	ec4e                	sd	s3,24(sp)
+ 992:	0080                	addi	s0,sp,64
   Header *p, *prevp;
   uint nunits;
 
   nunits = (nbytes + sizeof(Header) - 1) / sizeof(Header) + 1;
- 98a:	02051993          	slli	s3,a0,0x20
- 98e:	0209d993          	srli	s3,s3,0x20
- 992:	09bd                	addi	s3,s3,15
- 994:	0049d993          	srli	s3,s3,0x4
- 998:	2985                	addiw	s3,s3,1
- 99a:	894e                	mv	s2,s3
+ 994:	02051993          	slli	s3,a0,0x20
+ 998:	0209d993          	srli	s3,s3,0x20
+ 99c:	09bd                	addi	s3,s3,15
+ 99e:	0049d993          	srli	s3,s3,0x4
+ 9a2:	2985                	addiw	s3,s3,1
+ 9a4:	894e                	mv	s2,s3
   if ((prevp = freep) == 0) {
- 99c:	00000517          	auipc	a0,0x0
- 9a0:	66453503          	ld	a0,1636(a0) # 1000 <freep>
- 9a4:	c905                	beqz	a0,9d4 <malloc+0x56>
+ 9a6:	00000517          	auipc	a0,0x0
+ 9aa:	65a53503          	ld	a0,1626(a0) # 1000 <freep>
+ 9ae:	c905                	beqz	a0,9de <malloc+0x56>
     base.s.ptr = freep = prevp = &base;
     base.s.size = 0;
   }
   for (p = prevp->s.ptr;; prevp = p, p = p->s.ptr) {
- 9a6:	611c                	ld	a5,0(a0)
+ 9b0:	611c                	ld	a5,0(a0)
     if (p->s.size >= nunits) {
- 9a8:	4798                	lw	a4,8(a5)
- 9aa:	09377663          	bgeu	a4,s3,a36 <malloc+0xb8>
- 9ae:	f426                	sd	s1,40(sp)
- 9b0:	e852                	sd	s4,16(sp)
- 9b2:	e456                	sd	s5,8(sp)
- 9b4:	e05a                	sd	s6,0(sp)
+ 9b2:	4798                	lw	a4,8(a5)
+ 9b4:	09377663          	bgeu	a4,s3,a40 <malloc+0xb8>
+ 9b8:	f426                	sd	s1,40(sp)
+ 9ba:	e852                	sd	s4,16(sp)
+ 9bc:	e456                	sd	s5,8(sp)
+ 9be:	e05a                	sd	s6,0(sp)
   if (nu < 4096)
- 9b6:	8a4e                	mv	s4,s3
- 9b8:	6705                	lui	a4,0x1
- 9ba:	00e9f363          	bgeu	s3,a4,9c0 <malloc+0x42>
- 9be:	6a05                	lui	s4,0x1
- 9c0:	000a0b1b          	sext.w	s6,s4
+ 9c0:	8a4e                	mv	s4,s3
+ 9c2:	6705                	lui	a4,0x1
+ 9c4:	00e9f363          	bgeu	s3,a4,9ca <malloc+0x42>
+ 9c8:	6a05                	lui	s4,0x1
+ 9ca:	000a0b1b          	sext.w	s6,s4
   p = sbrk(nu * sizeof(Header));
- 9c4:	004a1a1b          	slliw	s4,s4,0x4
+ 9ce:	004a1a1b          	slliw	s4,s4,0x4
         p->s.size = nunits;
       }
       freep = prevp;
       return (void *)(p + 1);
     }
     if (p == freep)
- 9c8:	00000497          	auipc	s1,0x0
- 9cc:	63848493          	addi	s1,s1,1592 # 1000 <freep>
+ 9d2:	00000497          	auipc	s1,0x0
+ 9d6:	62e48493          	addi	s1,s1,1582 # 1000 <freep>
   if (p == SBRK_ERROR)
- 9d0:	5afd                	li	s5,-1
- 9d2:	a83d                	j	a10 <malloc+0x92>
- 9d4:	f426                	sd	s1,40(sp)
- 9d6:	e852                	sd	s4,16(sp)
- 9d8:	e456                	sd	s5,8(sp)
- 9da:	e05a                	sd	s6,0(sp)
+ 9da:	5afd                	li	s5,-1
+ 9dc:	a83d                	j	a1a <malloc+0x92>
+ 9de:	f426                	sd	s1,40(sp)
+ 9e0:	e852                	sd	s4,16(sp)
+ 9e2:	e456                	sd	s5,8(sp)
+ 9e4:	e05a                	sd	s6,0(sp)
     base.s.ptr = freep = prevp = &base;
- 9dc:	00001797          	auipc	a5,0x1
- 9e0:	83478793          	addi	a5,a5,-1996 # 1210 <base>
- 9e4:	00000717          	auipc	a4,0x0
- 9e8:	60f73e23          	sd	a5,1564(a4) # 1000 <freep>
- 9ec:	e39c                	sd	a5,0(a5)
+ 9e6:	00001797          	auipc	a5,0x1
+ 9ea:	82a78793          	addi	a5,a5,-2006 # 1210 <base>
+ 9ee:	00000717          	auipc	a4,0x0
+ 9f2:	60f73923          	sd	a5,1554(a4) # 1000 <freep>
+ 9f6:	e39c                	sd	a5,0(a5)
     base.s.size = 0;
- 9ee:	0007a423          	sw	zero,8(a5)
+ 9f8:	0007a423          	sw	zero,8(a5)
     if (p->s.size >= nunits) {
- 9f2:	b7d1                	j	9b6 <malloc+0x38>
+ 9fc:	b7d1                	j	9c0 <malloc+0x38>
         prevp->s.ptr = p->s.ptr;
- 9f4:	6398                	ld	a4,0(a5)
- 9f6:	e118                	sd	a4,0(a0)
- 9f8:	a899                	j	a4e <malloc+0xd0>
+ 9fe:	6398                	ld	a4,0(a5)
+ a00:	e118                	sd	a4,0(a0)
+ a02:	a899                	j	a58 <malloc+0xd0>
   hp->s.size = nu;
- 9fa:	01652423          	sw	s6,8(a0)
+ a04:	01652423          	sw	s6,8(a0)
   free((void *)(hp + 1));
- 9fe:	0541                	addi	a0,a0,16
- a00:	ef9ff0ef          	jal	8f8 <free>
+ a08:	0541                	addi	a0,a0,16
+ a0a:	ef9ff0ef          	jal	902 <free>
   return freep;
- a04:	6088                	ld	a0,0(s1)
+ a0e:	6088                	ld	a0,0(s1)
       if ((p = morecore(nunits)) == 0)
- a06:	c125                	beqz	a0,a66 <malloc+0xe8>
+ a10:	c125                	beqz	a0,a70 <malloc+0xe8>
   for (p = prevp->s.ptr;; prevp = p, p = p->s.ptr) {
- a08:	611c                	ld	a5,0(a0)
+ a12:	611c                	ld	a5,0(a0)
     if (p->s.size >= nunits) {
- a0a:	4798                	lw	a4,8(a5)
- a0c:	03277163          	bgeu	a4,s2,a2e <malloc+0xb0>
+ a14:	4798                	lw	a4,8(a5)
+ a16:	03277163          	bgeu	a4,s2,a38 <malloc+0xb0>
     if (p == freep)
- a10:	6098                	ld	a4,0(s1)
- a12:	853e                	mv	a0,a5
- a14:	fef71ae3          	bne	a4,a5,a08 <malloc+0x8a>
+ a1a:	6098                	ld	a4,0(s1)
+ a1c:	853e                	mv	a0,a5
+ a1e:	fef71ae3          	bne	a4,a5,a12 <malloc+0x8a>
   p = sbrk(nu * sizeof(Header));
- a18:	8552                	mv	a0,s4
- a1a:	9c5ff0ef          	jal	3de <sbrk>
+ a22:	8552                	mv	a0,s4
+ a24:	9bbff0ef          	jal	3de <sbrk>
   if (p == SBRK_ERROR)
- a1e:	fd551ee3          	bne	a0,s5,9fa <malloc+0x7c>
+ a28:	fd551ee3          	bne	a0,s5,a04 <malloc+0x7c>
         return 0;
- a22:	4501                	li	a0,0
- a24:	74a2                	ld	s1,40(sp)
- a26:	6a42                	ld	s4,16(sp)
- a28:	6aa2                	ld	s5,8(sp)
- a2a:	6b02                	ld	s6,0(sp)
- a2c:	a03d                	j	a5a <malloc+0xdc>
+ a2c:	4501                	li	a0,0
  a2e:	74a2                	ld	s1,40(sp)
  a30:	6a42                	ld	s4,16(sp)
  a32:	6aa2                	ld	s5,8(sp)
  a34:	6b02                	ld	s6,0(sp)
+ a36:	a03d                	j	a64 <malloc+0xdc>
+ a38:	74a2                	ld	s1,40(sp)
+ a3a:	6a42                	ld	s4,16(sp)
+ a3c:	6aa2                	ld	s5,8(sp)
+ a3e:	6b02                	ld	s6,0(sp)
       if (p->s.size == nunits)
- a36:	fae90fe3          	beq	s2,a4,9f4 <malloc+0x76>
+ a40:	fae90fe3          	beq	s2,a4,9fe <malloc+0x76>
         p->s.size -= nunits;
- a3a:	4137073b          	subw	a4,a4,s3
- a3e:	c798                	sw	a4,8(a5)
+ a44:	4137073b          	subw	a4,a4,s3
+ a48:	c798                	sw	a4,8(a5)
         p += p->s.size;
- a40:	02071693          	slli	a3,a4,0x20
- a44:	01c6d713          	srli	a4,a3,0x1c
- a48:	97ba                	add	a5,a5,a4
+ a4a:	02071693          	slli	a3,a4,0x20
+ a4e:	01c6d713          	srli	a4,a3,0x1c
+ a52:	97ba                	add	a5,a5,a4
         p->s.size = nunits;
- a4a:	0137a423          	sw	s3,8(a5)
+ a54:	0137a423          	sw	s3,8(a5)
       freep = prevp;
- a4e:	00000717          	auipc	a4,0x0
- a52:	5aa73923          	sd	a0,1458(a4) # 1000 <freep>
+ a58:	00000717          	auipc	a4,0x0
+ a5c:	5aa73423          	sd	a0,1448(a4) # 1000 <freep>
       return (void *)(p + 1);
- a56:	01078513          	addi	a0,a5,16
+ a60:	01078513          	addi	a0,a5,16
   }
 }
- a5a:	70e2                	ld	ra,56(sp)
- a5c:	7442                	ld	s0,48(sp)
- a5e:	7902                	ld	s2,32(sp)
- a60:	69e2                	ld	s3,24(sp)
- a62:	6121                	addi	sp,sp,64
- a64:	8082                	ret
- a66:	74a2                	ld	s1,40(sp)
- a68:	6a42                	ld	s4,16(sp)
- a6a:	6aa2                	ld	s5,8(sp)
- a6c:	6b02                	ld	s6,0(sp)
- a6e:	b7f5                	j	a5a <malloc+0xdc>
+ a64:	70e2                	ld	ra,56(sp)
+ a66:	7442                	ld	s0,48(sp)
+ a68:	7902                	ld	s2,32(sp)
+ a6a:	69e2                	ld	s3,24(sp)
+ a6c:	6121                	addi	sp,sp,64
+ a6e:	8082                	ret
+ a70:	74a2                	ld	s1,40(sp)
+ a72:	6a42                	ld	s4,16(sp)
+ a74:	6aa2                	ld	s5,8(sp)
+ a76:	6b02                	ld	s6,0(sp)
+ a78:	b7f5                	j	a64 <malloc+0xdc>

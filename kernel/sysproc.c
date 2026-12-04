@@ -7,6 +7,7 @@
 #include "proc.h"
 #include "rtc.h"
 #include "diskstat.h"
+#include "lockstat.h"
 #include "klog.h"
 #include "vm.h"
 
@@ -244,4 +245,20 @@ sys_diskstat(void)
     return -1;
 
   return 0;
+}
+
+/* MODULE 8: Lock Statistics */
+uint64
+sys_lockstat(void)
+{
+  uint64 uaddr;
+  int max;
+
+  argaddr(0, &uaddr);
+  argint(1, &max);
+
+  if (uaddr == 0 || max <= 0 || uaddr >= MAXVA)
+    return -1;
+
+  return lockstat_to_user(uaddr, max);
 }

@@ -40,3 +40,5 @@
 #define SYS_gettime     33
 /* MODULE 7: Virtio Disk Statistics */
 #define SYS_diskstat    34
+/* MODULE 8: Lock Statistics */
+#define SYS_lockstat    35

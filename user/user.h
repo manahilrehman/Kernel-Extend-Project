@@ -47,6 +47,9 @@ int gettime(struct rtc_time *);
 /* MODULE 7: Virtio Disk Statistics */
 struct disk_stats;
 int diskstat(struct disk_stats *);
+/* MODULE 8: Lock Statistics */
+struct lock_stat;
+int lockstat(struct lock_stat *, int);
 
 // ulib.c
 int stat(const char *, struct stat *);

@@ -170,3 +170,8 @@ diskstat:
  li a7, SYS_diskstat
  ecall
  ret
+.global lockstat
+lockstat:
+ li a7, SYS_lockstat
+ ecall
+ ret

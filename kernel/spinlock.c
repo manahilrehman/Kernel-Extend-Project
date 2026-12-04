@@ -14,6 +14,22 @@ initlock(struct spinlock *lk, char *name)
   lk->name = name;
   lk->locked = 0;
   lk->cpu = 0;
+  /* MODULE 8: Lock Statistics */
+  lk->acq_count = 0;
+  lk->spin_iters = 0;
+  lk->wait_cycles = 0;
+  lk->hold_cycles = 0;
+  lk->acq_time = 0;
+  lk->reg_id = -1;
+  lockstat_register_spin(lk);
+}
+
+/* MODULE 8: Lock Statistics */
+void
+destroylock(struct spinlock *lk)
+{
+  lockstat_unregister((void *)lk, 0, lk->reg_id);
+  lk->reg_id = -1;
 }
 
 // Acquire the lock.
@@ -34,11 +50,22 @@ acquire(struct spinlock *lk)
   // the C compiler and the processor to not move loads or stores
   // past this point, to ensure that the critical section's memory
   // references happen strictly after the lock is acquired.
-  while (__atomic_exchange_n(&lk->locked, 1, __ATOMIC_ACQUIRE) != 0)
-    ;
+  uint64 t_start = r_time();
+  uint64 spins = 0;
+  while (__atomic_exchange_n(&lk->locked, 1, __ATOMIC_ACQUIRE) != 0) {
+    spins++;
+  }
+  uint64 t_acq = r_time();
 
   // Record info about lock acquisition for holding() and debugging.
   lk->cpu = mycpu();
+  /* MODULE 8: Lock Statistics */
+  lk->acq_time = t_acq;
+  __atomic_fetch_add(&lk->acq_count, 1, __ATOMIC_RELAXED);
+  if (spins > 0) {
+    __atomic_fetch_add(&lk->spin_iters, spins, __ATOMIC_RELAXED);
+    __atomic_fetch_add(&lk->wait_cycles, t_acq - t_start, __ATOMIC_RELAXED);
+  }
 }
 
 // Release the lock.
@@ -47,6 +74,10 @@ release(struct spinlock *lk)
 {
   if (!holding(lk))
     panic("release");
+
+  /* MODULE 8: Lock Statistics */
+  uint64 held = r_time() - lk->acq_time;
+  __atomic_fetch_add(&lk->hold_cycles, held, __ATOMIC_RELAXED);
 
   lk->cpu = 0;
 

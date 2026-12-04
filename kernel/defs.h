@@ -137,6 +137,16 @@ void            initlock(struct spinlock*, char*);
 void            release(struct spinlock*);
 void            push_off(void);
 void            pop_off(void);
+/* MODULE 8: Lock Statistics */
+void            destroylock(struct spinlock*);
+
+/* MODULE 8: Lock Statistics */
+// lockstat.c
+void            lockstat_init(void);
+void            lockstat_register_spin(struct spinlock*);
+void            lockstat_register_sleep(struct sleeplock*);
+void            lockstat_unregister(void*, int, int);
+int             lockstat_to_user(uint64, int);
 
 // sleeplock.c
 void            acquiresleep(struct sleeplock*);

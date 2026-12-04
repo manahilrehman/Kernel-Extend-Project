@@ -31,6 +31,7 @@ main()
     virtio_disk_init(); // emulated hard disk
     shminit();          // shared memory table
     rtc_init();         // real-time clock driver (Module 6)
+    lockstat_init();    // lock statistics registry (Module 8)
     userinit();         // first user process
 
     __atomic_store_n(&started, 1, __ATOMIC_RELEASE);
