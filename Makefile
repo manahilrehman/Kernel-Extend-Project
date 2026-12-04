@@ -30,7 +30,8 @@ OBJS = \
   $K/plic.o \
   $K/virtio_disk.o \
   $K/shm.o \
-  $K/klog.o
+  $K/klog.o \
+  $K/rtc.o
 
 # riscv64-unknown-elf- or riscv64-linux-gnu-
 # perhaps in /opt/riscv/bin
@@ -158,6 +159,7 @@ UPROGS=\
 	$U/_fdinfo\
 	$U/_dmesg\
 	$U/_permtest\
+	$U/_datetest\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

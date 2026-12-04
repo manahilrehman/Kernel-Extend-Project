@@ -21,6 +21,10 @@
 #define UART0     0x10000000L
 #define UART0_IRQ 10
 
+/* MODULE 6: Real-Time Clock */
+// qemu puts Goldfish RTC MMIO registers here in physical memory.
+#define RTC_MMIO_BASE 0x101000L
+
 // virtio mmio interface
 #define VIRTIO0     0x10001000
 #define VIRTIO0_IRQ 1

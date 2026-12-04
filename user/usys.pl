@@ -58,3 +58,5 @@ entry("klog");
 entry("setuid");
 entry("getuid");
 entry("chmod");
+# MODULE 6: Real-Time Clock
+entry("gettime");

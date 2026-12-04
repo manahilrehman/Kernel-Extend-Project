@@ -36,3 +36,5 @@
 #define SYS_setuid      30
 #define SYS_getuid      31
 #define SYS_chmod       32
+/* MODULE 6: Real-Time Clock */
+#define SYS_gettime     33

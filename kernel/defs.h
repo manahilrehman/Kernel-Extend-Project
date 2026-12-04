@@ -5,6 +5,7 @@ struct file;
 struct inode;
 struct pipe;
 struct proc;
+struct rtc_time;
 struct spinlock;
 struct sleeplock;
 struct stat;
@@ -171,6 +172,12 @@ void            uartinit(void);
 void            uartintr(void);
 void            uartwrite(char [], int);
 void            uartputc_sync(int);
+
+/* MODULE 6: Real-Time Clock */
+// rtc.c
+void            rtc_init(void);
+int             rtc_get_time(struct rtc_time *);
+void            epoch_to_rtc(uint64, struct rtc_time *);
 
 // vm.c
 void            kvminit(void);

@@ -41,6 +41,9 @@ int klog(char *, int);
 int setuid(int);
 int getuid(void);
 int chmod(const char *, int);
+/* MODULE 6: Real-Time Clock */
+struct rtc_time;
+int gettime(struct rtc_time *);
 
 // ulib.c
 int stat(const char *, struct stat *);

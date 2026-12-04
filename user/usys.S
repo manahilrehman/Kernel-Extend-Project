@@ -160,3 +160,8 @@ chmod:
  li a7, SYS_chmod
  ecall
  ret
+.global gettime
+gettime:
+ li a7, SYS_gettime
+ ecall
+ ret

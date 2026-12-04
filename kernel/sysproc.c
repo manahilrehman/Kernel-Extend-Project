@@ -5,6 +5,7 @@
 #include "memlayout.h"
 #include "spinlock.h"
 #include "proc.h"
+#include "rtc.h"
 #include "klog.h"
 #include "vm.h"
 
@@ -198,4 +199,26 @@ sys_setuid(void)
 
   // Non-root denied assuming another UID
   return -1;
+}
+
+/* MODULE 6: Real-Time Clock */
+uint64
+sys_gettime(void)
+{
+  uint64 uaddr;
+  struct rtc_time kt;
+
+  argaddr(0, &uaddr);
+
+  // Validate user-space pointer bounds against NULL, MAXVA, and wraparound.
+  if (uaddr == 0 || uaddr >= MAXVA || uaddr > MAXVA - sizeof(struct rtc_time))
+    return -1;
+
+  if (rtc_get_time(&kt) < 0)
+    return -1;
+
+  if (either_copyout(1, uaddr, &kt, sizeof(kt)) < 0)
+    return -1;
+
+  return 0;
 }

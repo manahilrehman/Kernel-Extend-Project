@@ -118,6 +118,8 @@ extern uint64 sys_klog(void);
 extern uint64 sys_setuid(void);
 extern uint64 sys_getuid(void);
 extern uint64 sys_chmod(void);
+/* MODULE 6: Real-Time Clock */
+extern uint64 sys_gettime(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -159,6 +161,8 @@ static uint64 (*syscalls[])(void) = {
   [SYS_setuid]      = sys_setuid,
   [SYS_getuid]      = sys_getuid,
   [SYS_chmod]       = sys_chmod,
+  /* MODULE 6: Real-Time Clock */
+  [SYS_gettime]     = sys_gettime,
   // clang-format on
 };
 
