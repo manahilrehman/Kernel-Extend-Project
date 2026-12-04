@@ -6,6 +6,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "rtc.h"
+#include "diskstat.h"
 #include "klog.h"
 #include "vm.h"
 
@@ -218,6 +219,28 @@ sys_gettime(void)
     return -1;
 
   if (either_copyout(1, uaddr, &kt, sizeof(kt)) < 0)
+    return -1;
+
+  return 0;
+}
+
+/* MODULE 7: Virtio Disk Statistics */
+uint64
+sys_diskstat(void)
+{
+  uint64 uaddr;
+  struct disk_stats kst;
+
+  argaddr(0, &uaddr);
+
+  // Validate user-space pointer bounds against NULL, MAXVA, and uint64 wraparound.
+  if (uaddr == 0 || uaddr >= MAXVA || uaddr > MAXVA - sizeof(struct disk_stats))
+    return -1;
+
+  if (virtio_disk_stats(&kst) < 0)
+    return -1;
+
+  if (either_copyout(1, uaddr, &kst, sizeof(kst)) < 0)
     return -1;
 
   return 0;

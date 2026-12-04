@@ -160,6 +160,7 @@ UPROGS=\
 	$U/_dmesg\
 	$U/_permtest\
 	$U/_datetest\
+	$U/_diskstat\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

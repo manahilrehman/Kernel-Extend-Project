@@ -38,3 +38,5 @@
 #define SYS_chmod       32
 /* MODULE 6: Real-Time Clock */
 #define SYS_gettime     33
+/* MODULE 7: Virtio Disk Statistics */
+#define SYS_diskstat    34

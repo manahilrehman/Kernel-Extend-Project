@@ -44,6 +44,9 @@ int chmod(const char *, int);
 /* MODULE 6: Real-Time Clock */
 struct rtc_time;
 int gettime(struct rtc_time *);
+/* MODULE 7: Virtio Disk Statistics */
+struct disk_stats;
+int diskstat(struct disk_stats *);
 
 // ulib.c
 int stat(const char *, struct stat *);

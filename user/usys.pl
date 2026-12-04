@@ -60,3 +60,5 @@ entry("getuid");
 entry("chmod");
 # MODULE 6: Real-Time Clock
 entry("gettime");
+# MODULE 7: Virtio Disk Statistics
+entry("diskstat");

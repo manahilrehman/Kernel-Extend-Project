@@ -15,6 +15,7 @@
 #include "fs.h"
 #include "buf.h"
 #include "virtio.h"
+#include "diskstat.h"
 
 // the address of virtio mmio register r.
 #define R(r) ((volatile uint32 *)(VIRTIO0 + (r)))
@@ -56,6 +57,9 @@ static struct disk {
 
   struct spinlock vdisk_lock;
 
+  /* MODULE 7: Virtio Disk Statistics */
+  struct disk_stats stats;
+
 } disk;
 
 void
@@ -64,6 +68,8 @@ virtio_disk_init(void)
   uint32 status = 0;
 
   initlock(&disk.vdisk_lock, "virtio_disk");
+  /* MODULE 7: Virtio Disk Statistics */
+  memset(&disk.stats, 0, sizeof(disk.stats));
 
   if (*R(VIRTIO_MMIO_MAGIC_VALUE) != 0x74726976 ||
       *R(VIRTIO_MMIO_VERSION) != 2 || *R(VIRTIO_MMIO_DEVICE_ID) != 2 ||
@@ -294,6 +300,18 @@ virtio_disk_rw(struct buf *b, int write)
   disk.info[idx[0]].b = 0;
   free_chain(idx[0]);
 
+  /* MODULE 7: Virtio Disk Statistics */
+  uint64 nsectors = BSIZE / 512;
+  if (write) {
+    disk.stats.write_ops++;
+    disk.stats.sectors_written += nsectors;
+    disk.stats.bytes_written += BSIZE;
+  } else {
+    disk.stats.read_ops++;
+    disk.stats.sectors_read += nsectors;
+    disk.stats.bytes_read += BSIZE;
+  }
+
   release(&disk.vdisk_lock);
 }
 
@@ -319,8 +337,11 @@ virtio_disk_intr()
     io_fence();
     int id = disk.used->ring[disk.used_idx % NUM].id;
 
-    if (disk.info[id].status != 0)
+    if (disk.info[id].status != 0) {
+      /* MODULE 7: Virtio Disk Statistics */
+      disk.stats.io_errors++;
       panic("virtio_disk_intr status");
+    }
 
     struct buf *b = disk.info[id].b;
     b->disk = 0; // disk is done with buf
@@ -330,4 +351,17 @@ virtio_disk_intr()
   }
 
   release(&disk.vdisk_lock);
+}
+
+/* MODULE 7: Virtio Disk Statistics */
+int
+virtio_disk_stats(struct disk_stats *st)
+{
+  if (st == 0)
+    return -1;
+
+  acquire(&disk.vdisk_lock);
+  *st = disk.stats;
+  release(&disk.vdisk_lock);
+  return 0;
 }

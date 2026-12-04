@@ -1,6 +1,7 @@
 // clang-format off
 struct buf;
 struct context;
+struct disk_stats;
 struct file;
 struct inode;
 struct pipe;
@@ -209,6 +210,8 @@ void            plic_complete(int);
 void            virtio_disk_init(void);
 void            virtio_disk_rw(struct buf *, int);
 void            virtio_disk_intr(void);
+/* MODULE 7: Virtio Disk Statistics */
+int             virtio_disk_stats(struct disk_stats *);
 
 // number of elements in fixed-size array
 #define NELEM(x) (sizeof(x) / sizeof((x)[0]))

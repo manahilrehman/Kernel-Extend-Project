@@ -165,3 +165,8 @@ gettime:
  li a7, SYS_gettime
  ecall
  ret
+.global diskstat
+diskstat:
+ li a7, SYS_diskstat
+ ecall
+ ret

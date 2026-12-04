@@ -120,6 +120,8 @@ extern uint64 sys_getuid(void);
 extern uint64 sys_chmod(void);
 /* MODULE 6: Real-Time Clock */
 extern uint64 sys_gettime(void);
+/* MODULE 7: Virtio Disk Statistics */
+extern uint64 sys_diskstat(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -163,6 +165,8 @@ static uint64 (*syscalls[])(void) = {
   [SYS_chmod]       = sys_chmod,
   /* MODULE 6: Real-Time Clock */
   [SYS_gettime]     = sys_gettime,
+  /* MODULE 7: Virtio Disk Statistics */
+  [SYS_diskstat]    = sys_diskstat,
   // clang-format on
 };
 
