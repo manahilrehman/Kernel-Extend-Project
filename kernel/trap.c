@@ -5,6 +5,7 @@
 #include "spinlock.h"
 #include "proc.h"
 #include "defs.h"
+#include "csrdump.h"
 
 struct spinlock tickslock;
 uint ticks;
@@ -222,4 +223,18 @@ devintr()
   } else {
     return 0;
   }
+}
+
+/* MODULE 9: CSR Dump */
+void
+read_supervisor_csrs(struct csr_dump *out)
+{
+  out->sstatus = r_sstatus();
+  out->satp = r_satp();
+  out->scause = r_scause();
+  out->stval = r_stval();
+  out->sie = r_sie();
+  out->sip = r_sip();
+  out->sepc = r_sepc();
+  out->stvec = r_stvec();
 }

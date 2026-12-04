@@ -50,6 +50,9 @@ int diskstat(struct disk_stats *);
 /* MODULE 8: Lock Statistics */
 struct lock_stat;
 int lockstat(struct lock_stat *, int);
+/* MODULE 9: CSR Dump */
+struct csr_dump;
+int csrdump(struct csr_dump *);
 
 // ulib.c
 int stat(const char *, struct stat *);

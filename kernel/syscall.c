@@ -124,6 +124,8 @@ extern uint64 sys_gettime(void);
 extern uint64 sys_diskstat(void);
 /* MODULE 8: Lock Statistics */
 extern uint64 sys_lockstat(void);
+/* MODULE 9: CSR Dump */
+extern uint64 sys_csrdump(void);
 
 // An array mapping syscall numbers from syscall.h
 // to the function that handles the system call.
@@ -171,6 +173,8 @@ static uint64 (*syscalls[])(void) = {
   [SYS_diskstat]    = sys_diskstat,
   /* MODULE 8: Lock Statistics */
   [SYS_lockstat]    = sys_lockstat,
+  /* MODULE 9: CSR Dump */
+  [SYS_csrdump]     = sys_csrdump,
   // clang-format on
 };
 

@@ -163,6 +163,7 @@ UPROGS=\
 	$U/_datetest\
 	$U/_diskstat\
 	$U/_lockstattest\
+	$U/_csrdump\
 
 fs.img: mkfs/mkfs README $(UPROGS)
 	mkfs/mkfs fs.img README $(UPROGS)

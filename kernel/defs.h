@@ -1,6 +1,7 @@
 // clang-format off
 struct buf;
 struct context;
+struct csr_dump;
 struct disk_stats;
 struct file;
 struct inode;
@@ -177,6 +178,8 @@ void            trapinit(void);
 void            trapinithart(void);
 extern struct spinlock tickslock;
 void            prepare_return(void);
+/* MODULE 9: CSR Dump */
+void            read_supervisor_csrs(struct csr_dump *);
 
 // uart.c
 void            uartinit(void);

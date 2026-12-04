@@ -64,3 +64,5 @@ entry("gettime");
 entry("diskstat");
 # MODULE 8: Lock Statistics
 entry("lockstat");
+# MODULE 9: CSR Dump
+entry("csrdump");

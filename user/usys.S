@@ -175,3 +175,8 @@ lockstat:
  li a7, SYS_lockstat
  ecall
  ret
+.global csrdump
+csrdump:
+ li a7, SYS_csrdump
+ ecall
+ ret

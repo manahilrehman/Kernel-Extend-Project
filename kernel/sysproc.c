@@ -8,6 +8,7 @@
 #include "rtc.h"
 #include "diskstat.h"
 #include "lockstat.h"
+#include "csrdump.h"
 #include "klog.h"
 #include "vm.h"
 
@@ -261,4 +262,25 @@ sys_lockstat(void)
     return -1;
 
   return lockstat_to_user(uaddr, max);
+}
+
+/* MODULE 9: CSR Dump */
+uint64
+sys_csrdump(void)
+{
+  uint64 uaddr;
+  struct csr_dump kcsr;
+
+  argaddr(0, &uaddr);
+
+  // Validate user-space pointer bounds against NULL, MAXVA, and uint64 wraparound.
+  if (uaddr == 0 || uaddr >= MAXVA || uaddr > MAXVA - sizeof(struct csr_dump))
+    return -1;
+
+  read_supervisor_csrs(&kcsr);
+
+  if (either_copyout(1, uaddr, &kcsr, sizeof(kcsr)) < 0)
+    return -1;
+
+  return 0;
 }

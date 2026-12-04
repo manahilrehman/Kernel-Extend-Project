@@ -42,3 +42,5 @@
 #define SYS_diskstat    34
 /* MODULE 8: Lock Statistics */
 #define SYS_lockstat    35
+/* MODULE 9: CSR Dump */
+#define SYS_csrdump     36
